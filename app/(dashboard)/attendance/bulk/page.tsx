@@ -71,7 +71,7 @@ export default function BulkAttendancePage() {
   const [selectedEmployees, setSelectedEmployees] = useState<Set<string>>(new Set());
   const [selectedSection, setSelectedSection] = useState<string>("");
   const [empSearch, setEmpSearch] = useState("");
-  const [masterRollOnly, setMasterRollOnly] = useState(true);
+  const [masterRollOnly, setMasterRollOnly] = useState(false);
 
   const [status, setStatus] = useState<AttendanceStatus>("present");
   const [forceOverride, setForceOverride] = useState(false);

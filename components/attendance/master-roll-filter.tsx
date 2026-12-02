@@ -6,7 +6,7 @@ interface MasterRollFilterProps {
   className?: string;
 }
 
-/** Default should be Master Roll only; uncheck to also show everyone else. */
+/** Defaults off so every employee is visible; check to show Master Roll staff only. */
 export function MasterRollFilter({ onlyMasterRoll, onChange, className }: MasterRollFilterProps) {
   return (
     <label className={`flex items-center gap-2 text-sm cursor-pointer ${className ?? ""}`}>
