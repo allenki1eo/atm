@@ -342,7 +342,7 @@ function PayslipContent({ detail }: { detail: PayslipDetail }) {
       <div style={styles.letterhead}>
         <div style={styles.logo}>LOGO</div>
         <div>
-          <h1 style={styles.h1}>TrustTrack</h1>
+          <h1 style={styles.h1}>AtWork</h1>
           <p style={styles.brandP}>Mfumo wa Mahudhurio na Mishahara</p>
         </div>
       </div>
@@ -531,7 +531,7 @@ function PayslipContent({ detail }: { detail: PayslipDetail }) {
       </div>
 
       <p style={styles.footer}>
-        Kielelezo hiki kizalishwa na TrustTrack Attendance System —{" "}
+        Kielelezo hiki kizalishwa na AtWork —{" "}
         {new Date().toLocaleDateString("sw-TZ")}
       </p>
     </div>

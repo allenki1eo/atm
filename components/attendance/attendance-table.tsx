@@ -35,11 +35,11 @@ interface AttendanceTableProps {
 }
 
 const statusConfig = {
-  present: { label: "Alikuwepo", icon: Check, color: "bg-green-100 text-green-800 border-green-200", btnColor: "bg-green-500 hover:bg-green-600 text-white" },
-  absent: { label: "Hakuwepo", icon: X, color: "bg-red-100 text-red-800 border-red-200", btnColor: "bg-red-500 hover:bg-red-600 text-white" },
-  late: { label: "Alichelewa", icon: Clock, color: "bg-amber-100 text-amber-800 border-amber-200", btnColor: "bg-amber-500 hover:bg-amber-600 text-white" },
-  half_day: { label: "Nusu Siku", icon: Minus, color: "bg-blue-100 text-blue-800 border-blue-200", btnColor: "bg-blue-500 hover:bg-blue-600 text-white" },
-  leave: { label: "Likizo", icon: Palmtree, color: "bg-purple-100 text-purple-800 border-purple-200", btnColor: "bg-purple-500 hover:bg-purple-600 text-white" },
+  present: { label: "Alikuwepo", icon: Check, color: "bg-present text-present-foreground border-transparent", btnColor: "bg-green-500 hover:bg-green-600 text-white" },
+  absent: { label: "Hakuwepo", icon: X, color: "bg-absent text-absent-foreground border-transparent", btnColor: "bg-red-500 hover:bg-red-600 text-white" },
+  late: { label: "Alichelewa", icon: Clock, color: "bg-late text-late-foreground border-transparent", btnColor: "bg-amber-500 hover:bg-amber-600 text-white" },
+  half_day: { label: "Nusu Siku", icon: Minus, color: "bg-half text-half-foreground border-transparent", btnColor: "bg-blue-500 hover:bg-blue-600 text-white" },
+  leave: { label: "Likizo", icon: Palmtree, color: "bg-leave text-leave-foreground border-transparent", btnColor: "bg-purple-500 hover:bg-purple-600 text-white" },
 };
 
 export function AttendanceTable({ records, isLoading, date, isLocked = false }: AttendanceTableProps) {

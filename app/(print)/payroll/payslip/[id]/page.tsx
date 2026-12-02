@@ -152,7 +152,7 @@ export default async function PayslipPrintPage({ params }: { params: Promise<{ i
           : <div className="logo-placeholder">LOGO</div>
         }
         <div className="letterhead-text">
-          <h1>{company?.name ?? "TrustTrack"}</h1>
+          <h1>{company?.name ?? "AtWork"}</h1>
           {company?.address ? <p>{company.address}</p> : !company && <p>Mfumo wa Mahudhurio na Mishahara</p>}
         </div>
       </div>
@@ -253,7 +253,7 @@ export default async function PayslipPrintPage({ params }: { params: Promise<{ i
       </div>
 
       <p className="footer-note">
-        Kielelezo hiki kizalishwa na TrustTrack Attendance System —{" "}
+        Kielelezo hiki kizalishwa na AtWork —{" "}
         {new Date().toLocaleDateString("sw-TZ")}
       </p>
 

@@ -281,7 +281,7 @@ export default function PayrollPeriodsPage() {
       </div>
 
       {/* Current month quick info */}
-      <Card className="border-blue-200 bg-blue-50/50">
+      <Card className="border-blue-200 bg-blue-50/50 dark:border-blue-900 dark:bg-blue-950/30">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">
             Mwezi Huu: {MONTHS[now.getMonth()]} {now.getFullYear()}

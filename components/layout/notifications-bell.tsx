@@ -293,8 +293,8 @@ export function NotificationsBell({ role }: BellProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative">
-          <Bell className="h-5 w-5" />
+        <Button variant="ghost" size="icon" className="relative size-8" aria-label="Arifa">
+          <Bell className="size-4" />
           {visibleItems.length > 0 && (
             <Badge
               variant="destructive"

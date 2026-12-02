@@ -6,12 +6,13 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Shield, Eye, EyeOff, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "@/hooks/use-toast";
+import { AtWorkMark } from "@/components/layout/atwork-mark";
 
 const loginSchema = z.object({
   identifier: z.string().min(3, "Ingiza barua pepe au nambari ya simu"),
@@ -59,22 +60,22 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-violet-950 to-slate-900 p-4">
-      <div className="w-full max-w-md">
+    <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
+      <div className="flex w-full max-w-sm flex-col gap-6">
         {/* Logo */}
-        <div className="flex items-center justify-center gap-3 mb-8">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary shadow-lg shadow-primary/40">
-            <Shield className="h-7 w-7 text-white" />
+        <div className="flex items-center justify-center gap-2 self-center">
+          <div className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <AtWorkMark className="size-5" />
           </div>
-          <div className="text-white">
-            <h1 className="text-2xl font-bold">TrustTrack</h1>
-            <p className="text-sm text-violet-300">Attendance Management</p>
+          <div className="leading-tight">
+            <h1 className="text-lg font-semibold">AtWork</h1>
+            <p className="text-xs text-muted-foreground">Mahudhurio na Mishahara</p>
           </div>
         </div>
 
-        <Card className="border-0 shadow-2xl">
-          <CardHeader className="space-y-1">
-            <CardTitle className="text-xl">Karibu</CardTitle>
+        <Card>
+          <CardHeader className="space-y-1 text-center">
+            <CardTitle className="text-xl">Karibu tena</CardTitle>
             <CardDescription>
               Ingia kwenye akaunti yako ili kuendelea
             </CardDescription>
@@ -132,7 +133,7 @@ export default function LoginPage() {
 
             {/* Demo credentials */}
             <div className="mt-4 rounded-lg bg-muted/50 p-3">
-              <p className="text-xs font-medium text-muted-foreground mb-2">Login Credentials:</p>
+              <p className="text-xs font-medium text-muted-foreground mb-2">Jinsi ya kuingia:</p>
               <div className="space-y-1 text-xs text-muted-foreground">
                 {/* <p><span className="font-medium">Admin:</span> admin@trusttrack.com / admin123</p>
                 <p><span className="font-medium">Supervisor:</span> supervisor@trusttrack.com / supervisor123</p>

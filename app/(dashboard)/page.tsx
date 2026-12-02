@@ -1,35 +1,42 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
+import {
+  AlertTriangle,
+  Calendar,
+  ClipboardList,
+  HandCoins,
+  Palmtree,
+  Users,
+  Wallet,
+  UserCircle,
+  FileText,
+} from "lucide-react";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getTodayDate, formatCurrency } from "@/lib/utils";
-import { LiveStatsGrid } from "@/components/dashboard/live-stats-grid";
-import { AttendanceChart } from "@/components/dashboard/attendance-chart";
-import { PayrollChart } from "@/components/dashboard/payroll-chart";
-import type { PayrollMonthData } from "@/components/dashboard/payroll-chart";
-import {
-  Users,
-  ClipboardList,
-  TrendingUp,
-  AlertTriangle,
-  Calendar,
-  DollarSign,
-  FileText,
-  BarChart2,
-  Download,
-  MoreHorizontal,
-  Plus,
-  Search,
-} from "lucide-react";
+import { SectionCards } from "@/components/dashboard/section-cards";
+import { ChartAreaInteractive } from "@/components/dashboard/chart-area-interactive";
+import { PayrollChart, type PayrollMonthData } from "@/components/dashboard/payroll-chart";
+import { StatusBadge } from "@/components/attendance/status-badge";
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 type DayData = { date: string; present: number; late: number; absent: number };
 type AttRow = { date: string; status: string; count: number };
@@ -43,9 +50,11 @@ type RecentAttRow = {
   marked_at: string | null;
 };
 
+const TREND_DAYS = 90;
+
 function buildTrend(rows: AttRow[], startDate: Date): DayData[] {
   const map = new Map<string, DayData>();
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < TREND_DAYS; i++) {
     const d = new Date(startDate);
     d.setDate(startDate.getDate() + i);
     const key = d.toISOString().split("T")[0];
@@ -62,21 +71,6 @@ function buildTrend(rows: AttRow[], startDate: Date): DayData[] {
   return Array.from(map.values());
 }
 
-function StatusBadge({ status }: { status: string }) {
-  const map: Record<string, { label: string; className: string }> = {
-    present:  { label: "Present",  className: "bg-green-100 text-green-700 border-green-200" },
-    late:     { label: "Late",     className: "bg-amber-100 text-amber-700 border-amber-200" },
-    absent:   { label: "Absent",   className: "bg-red-100 text-red-700 border-red-200" },
-    half_day: { label: "Half Day", className: "bg-blue-100 text-blue-700 border-blue-200" },
-  };
-  const s = map[status] ?? { label: status, className: "bg-muted text-muted-foreground border-border" };
-  return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${s.className}`}>
-      {s.label}
-    </span>
-  );
-}
-
 export default async function DashboardPage() {
   const session = await auth();
   if (!session?.user) redirect("/login");
@@ -88,23 +82,27 @@ export default async function DashboardPage() {
   const today = getTodayDate();
   const now = new Date();
 
-  const sevenDaysAgo = new Date(now);
-  sevenDaysAgo.setDate(now.getDate() - 6);
-  const trendStart = sevenDaysAgo.toISOString().split("T")[0];
+  // 90 days feeds the dashboard chart (3 months / 30 days / 7 days views);
+  // the KPI cards compare the last two days of the same series.
+  const trendStartDate = new Date(now);
+  trendStartDate.setDate(now.getDate() - (TREND_DAYS - 1));
+  const trendStart = trendStartDate.toISOString().split("T")[0];
 
   const currentMonth = now.getMonth() + 1;
   const currentYear = now.getFullYear();
   const datePrefix = `${currentYear}-${String(currentMonth).padStart(2, "0")}`;
   const monthNames = [
-    "Jan","Feb","Mar","Apr","May","Jun",
-    "Jul","Aug","Sep","Oct","Nov","Dec",
+    "Jan","Feb","Mac","Apr","Mei","Jun",
+    "Jul","Ago","Sep","Okt","Nov","Des",
   ];
 
-  const formattedDate = now.toLocaleDateString("en-US", {
+  const formattedDate = new Intl.DateTimeFormat("sw-TZ", {
+    weekday: "long",
     day: "numeric",
-    month: "short",
+    month: "long",
     year: "numeric",
-  });
+    timeZone: "Africa/Dar_es_Salaam",
+  }).format(now);
 
   // ── Today's attendance counts ──────────────────────────────────────────────
   let totalEmployees = 0;
@@ -170,7 +168,7 @@ export default async function DashboardPage() {
       });
       attendanceTrend = buildTrend(
         trendResult.rows as unknown as AttRow[],
-        sevenDaysAgo
+        trendStartDate
       );
 
       const corrResult = await db.execute({
@@ -250,7 +248,7 @@ export default async function DashboardPage() {
       });
       attendanceTrend = buildTrend(
         trendResult.rows as unknown as AttRow[],
-        sevenDaysAgo
+        trendStartDate
       );
 
       const sixMonthsAgo = new Date(now);
@@ -402,47 +400,67 @@ export default async function DashboardPage() {
     0,
     totalEmployees - presentToday - lateToday - absentToday
   );
-  const totalPending = pendingCorrections + pendingLeaves + pendingAdvances;
   const isManagement =
     role === "admin" || role === "hr" || role === "supervisor";
 
+  const last7 = attendanceTrend.slice(-7);
   const sparklines = {
-    all:     attendanceTrend.map((d) => d.present + d.late + d.absent),
-    present: attendanceTrend.map((d) => d.present),
-    late:    attendanceTrend.map((d) => d.late),
-    absent:  attendanceTrend.map((d) => d.absent),
+    all:     last7.map((d) => d.present + d.late + d.absent),
+    present: last7.map((d) => d.present),
+    late:    last7.map((d) => d.late),
+    absent:  last7.map((d) => d.absent),
   };
+  const isHrAdmin = role === "admin" || role === "hr";
+  const firstName = session.user.name?.split(" ")[0] ?? "";
+
+  const pendingItems = [
+    pendingCorrections > 0 && {
+      href: "/attendance/corrections",
+      icon: AlertTriangle,
+      count: pendingCorrections,
+      title: "Marekebisho ya mahudhurio",
+      detail: "Yanasubiri uamuzi",
+    },
+    pendingLeaves > 0 && {
+      href: "/leave",
+      icon: Palmtree,
+      count: pendingLeaves,
+      title: "Maombi ya likizo",
+      detail: "Yanasubiri idhini",
+    },
+    pendingAdvances > 0 && role !== "supervisor" && {
+      href: "/advances",
+      icon: HandCoins,
+      count: pendingAdvances,
+      title: "Mikopo ya mshahara",
+      detail: "Inasubiri idhini",
+    },
+  ].filter(Boolean) as {
+    href: string;
+    icon: React.ElementType;
+    count: number;
+    title: string;
+    detail: string;
+  }[];
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-4 md:gap-6">
       {/* ── Page header ─────────────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            Welcome back, {session.user.name?.split(" ")[0]}
+          <h1 className="text-2xl font-semibold tracking-tight">
+            {firstName ? `Habari, ${firstName}` : "Habari"}
           </h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Here&apos;s what&apos;s happening with your team today.
-          </p>
+          <p className="mt-0.5 text-sm text-muted-foreground first-letter:uppercase">{formattedDate}</p>
         </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          {/* Date pill */}
-          <div className="flex items-center gap-1.5 rounded-lg border bg-muted/40 px-3 h-9 text-sm text-muted-foreground">
-            <Calendar className="h-3.5 w-3.5" />
-            <span>{formattedDate}</span>
-          </div>
-
-          {/* Export / action button */}
-          {isManagement && (
-            <Button asChild>
-              <Link href="/attendance/today">
-                <Download className="h-4 w-4 mr-1.5" />
-                Export Attendance
-              </Link>
-            </Button>
-          )}
-        </div>
+        {isManagement && (
+          <Button asChild size="sm" className="self-start sm:self-auto">
+            <Link href="/attendance/today">
+              <ClipboardList />
+              Weka mahudhurio ya leo
+            </Link>
+          </Button>
+        )}
       </div>
 
       {/* ════════════════════════════════════════════════════════════════════ */}
@@ -450,499 +468,238 @@ export default async function DashboardPage() {
       {/* ════════════════════════════════════════════════════════════════════ */}
       {isManagement && (
         <>
-          {/* Stats grid — counts are computed client-side after applying visibility filters */}
-          <LiveStatsGrid sparklines={sparklines} />
+          {/* KPI cards: counted client-side after applying visibility filters */}
+          <SectionCards sparklines={sparklines} />
 
-          {/* Pending action alerts */}
-          {totalPending > 0 && (
-            <div className="grid gap-3 sm:grid-cols-3">
-              {pendingCorrections > 0 && (
-                <Link href="/attendance/corrections" className="block">
-                  <Card className="border-amber-200 bg-amber-50 hover:shadow-md transition-shadow cursor-pointer">
-                    <CardContent className="p-4 flex items-center gap-3">
-                      <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0" />
-                      <div>
-                        <p className="text-sm font-semibold text-amber-900">
-                          {pendingCorrections} Correction
-                          {pendingCorrections !== 1 ? "s" : ""}
-                        </p>
-                        <p className="text-xs text-amber-700">
-                          Attendance correction requests
-                        </p>
-                      </div>
-                    </CardContent>
-                  </Card>
+          {pendingItems.length > 0 && (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {pendingItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="flex items-center gap-3 rounded-xl border bg-card p-4 transition-colors hover:bg-muted/50"
+                >
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <item.icon className="size-4" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium">{item.title}</span>
+                    <span className="block text-xs text-muted-foreground">{item.detail}</span>
+                  </span>
+                  <Badge className="rounded-md tabular-nums">{item.count}</Badge>
                 </Link>
-              )}
-              {pendingLeaves > 0 && (
-                <Link href="/leave" className="block">
-                  <Card className="border-blue-200 bg-blue-50 hover:shadow-md transition-shadow cursor-pointer">
-                    <CardContent className="p-4 flex items-center gap-3">
-                      <Calendar className="h-5 w-5 text-blue-600 shrink-0" />
-                      <div>
-                        <p className="text-sm font-semibold text-blue-900">
-                          {pendingLeaves} Leave Request
-                          {pendingLeaves !== 1 ? "s" : ""}
-                        </p>
-                        <p className="text-xs text-blue-700">Awaiting approval</p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </Link>
-              )}
-              {pendingAdvances > 0 && role !== "supervisor" && (
-                <Link href="/advances" className="block">
-                  <Card className="border-purple-200 bg-purple-50 hover:shadow-md transition-shadow cursor-pointer">
-                    <CardContent className="p-4 flex items-center gap-3">
-                      <DollarSign className="h-5 w-5 text-purple-600 shrink-0" />
-                      <div>
-                        <p className="text-sm font-semibold text-purple-900">
-                          {pendingAdvances} Advance Request
-                          {pendingAdvances !== 1 ? "s" : ""}
-                        </p>
-                        <p className="text-xs text-purple-700">
-                          Salary advances pending
-                        </p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </Link>
-              )}
+              ))}
             </div>
           )}
 
-          {/* Charts row */}
-          <div
-            className={`grid gap-6 ${
-              role === "admin" || role === "hr" ? "lg:grid-cols-[3fr_2fr]" : ""
-            }`}
-          >
-            {/* 7-day attendance trend */}
-            <Card>
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1">
-                      Attendance Trend
-                    </p>
-                    <CardTitle className="text-lg">
-                      {presentToday + lateToday} Present / Late
-                    </CardTitle>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <span className="h-2 w-2 rounded-sm bg-green-400 inline-block" />
-                      Present
-                    </span>
-                    <span className="mx-1 text-muted-foreground">·</span>
-                    <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <span className="h-2 w-2 rounded-sm bg-amber-400 inline-block" />
-                      Late
-                    </span>
-                  </div>
-                </div>
+          <ChartAreaInteractive
+            data={attendanceTrend}
+            scopeLabel={role === "supervisor" ? "timu yako" : undefined}
+          />
+
+          <div className="grid gap-4 md:gap-6 lg:grid-cols-3">
+            {/* Recent attendance */}
+            <Card className="lg:col-span-2">
+              <CardHeader className="grid grid-cols-[1fr_auto] items-start gap-1.5 space-y-0 p-5">
+                <CardTitle className="text-base font-semibold">Mahudhurio ya leo</CardTitle>
                 <CardDescription>
-                  Daily breakdown for the past 7 days
-                  {role === "supervisor" ? " — your team" : ""}
+                  {recentAttendance.length > 0
+                    ? `Rekodi ${recentAttendance.length} za karibuni`
+                    : "Bado hakuna mahudhurio yaliyowekwa leo"}
                 </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <AttendanceChart data={attendanceTrend} />
-              </CardContent>
-            </Card>
-
-            {/* Casual payroll trend — admin / hr only */}
-            {(role === "admin" || role === "hr") && (
-              <Card>
-                <CardHeader className="pb-2">
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1">
-                      Payroll Breakdown
-                    </p>
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      <TrendingUp className="h-4 w-4 text-blue-500" />
-                      Casual Wages
-                    </CardTitle>
-                  </div>
-                  <CardDescription>
-                    6-month casual payroll. Current month is projected.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <PayrollChart data={payrollTrend} />
-                </CardContent>
-              </Card>
-            )}
-          </div>
-
-          {/* Recent Attendance Table */}
-          <div className="rounded-2xl border border-border/60 bg-card shadow-sm overflow-hidden">
-            {/* Table header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border-b">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-0.5">
-                  Recent Attendance
-                </p>
-                <p className="text-sm font-semibold">Today&apos;s Records</p>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1.5 rounded-lg border bg-muted/40 px-3 h-9 text-sm text-muted-foreground cursor-text">
-                  <Search className="h-3.5 w-3.5 shrink-0" />
-                  <span className="text-xs">Search attendance...</span>
-                </div>
-                <Button asChild size="sm">
-                  <Link href="/attendance/today">
-                    <Plus className="h-3.5 w-3.5 mr-1" />
-                    Mark Attendance
-                  </Link>
-                </Button>
-              </div>
-            </div>
-
-            {/* Table */}
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b bg-muted/20">
-                    <th className="text-left px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      ID
-                    </th>
-                    <th className="text-left px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      Employee
-                    </th>
-                    <th className="text-left px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hidden md:table-cell">
-                      Section
-                    </th>
-                    <th className="text-left px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      Status
-                    </th>
-                    <th className="text-left px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hidden lg:table-cell">
-                      Date
-                    </th>
-                    <th className="text-left px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hidden lg:table-cell">
-                      Marked At
-                    </th>
-                    <th className="text-right px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recentAttendance.length > 0 ? (
-                    recentAttendance.map((row) => (
-                      <tr
-                        key={row.id}
-                        className="border-b last:border-0 hover:bg-muted/20 transition-colors"
-                      >
-                        <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
-                          #{row.id.slice(0, 8).toUpperCase()}
-                        </td>
-                        <td className="px-4 py-3 font-medium">
-                          {row.employee_name}
-                        </td>
-                        <td className="px-4 py-3 text-muted-foreground text-sm hidden md:table-cell">
-                          {row.section_name ?? row.company_name ?? "—"}
-                        </td>
-                        <td className="px-4 py-3">
-                          <StatusBadge status={row.status} />
-                        </td>
-                        <td className="px-4 py-3 text-muted-foreground text-xs hidden lg:table-cell">
-                          {row.date}
-                        </td>
-                        <td className="px-4 py-3 text-muted-foreground text-xs hidden lg:table-cell">
-                          {row.marked_at
-                            ? new Date(row.marked_at).toLocaleTimeString(
-                                "en-US",
-                                { hour: "2-digit", minute: "2-digit" }
-                              )
-                            : "—"}
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-7 w-7 text-muted-foreground hover:text-foreground"
-                            asChild
-                          >
-                            <Link href="/attendance/today">
-                              <MoreHorizontal className="h-3.5 w-3.5" />
-                            </Link>
-                          </Button>
-                        </td>
-                      </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td
-                        colSpan={7}
-                        className="px-4 py-10 text-center text-sm text-muted-foreground"
-                      >
-                        No attendance recorded for today yet.
-                        <Link
-                          href="/attendance/today"
-                          className="ml-1 text-primary underline-offset-4 hover:underline"
-                        >
-                          Mark attendance
-                        </Link>
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Table footer */}
-            {recentAttendance.length > 0 && (
-              <div className="flex items-center justify-between px-4 py-3 border-t bg-muted/10">
-                <p className="text-xs text-muted-foreground">
-                  Showing {recentAttendance.length} most recent record
-                  {recentAttendance.length !== 1 ? "s" : ""} for today
-                </p>
-                <Button asChild size="sm" variant="outline">
-                  <Link href="/attendance/today">View all</Link>
-                </Button>
-              </div>
-            )}
-          </div>
-
-          {/* Quick-action cards */}
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <Card className="hover:shadow-md transition-shadow">
-              <CardHeader>
-                <CardTitle className="text-base flex items-center gap-2">
-                  <ClipboardList className="h-4 w-4 text-green-600" />
-                  Today&apos;s Attendance
-                </CardTitle>
-                <CardDescription>
-                  {unmarked > 0
-                    ? `${unmarked} employee${unmarked !== 1 ? "s" : ""} not yet marked`
-                    : "All employees marked for today"}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="flex items-center justify-between">
-                  <div className="flex gap-2 flex-wrap">
-                    <Badge variant="success">{presentToday} present</Badge>
-                    {lateToday > 0 && (
-                      <Badge variant="warning">{lateToday} late</Badge>
-                    )}
-                    {unmarked > 0 && (
-                      <Badge variant="outline">{unmarked} pending</Badge>
-                    )}
-                  </div>
+                <CardAction>
                   <Button asChild size="sm" variant="outline">
-                    <Link href="/attendance/today">View</Link>
+                    <Link href="/attendance/today">Ona zote</Link>
                   </Button>
+                </CardAction>
+              </CardHeader>
+              <CardContent className="px-0 pb-2">
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader className="bg-muted/50">
+                      <TableRow>
+                        <TableHead className="pl-5">Mfanyakazi</TableHead>
+                        <TableHead className="hidden md:table-cell">Sehemu</TableHead>
+                        <TableHead>Hali</TableHead>
+                        <TableHead className="hidden pr-5 text-right sm:table-cell">Saa</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {recentAttendance.length > 0 ? (
+                        recentAttendance.map((row) => (
+                          <TableRow key={row.id}>
+                            <TableCell className="pl-5 font-medium">{row.employee_name}</TableCell>
+                            <TableCell className="hidden text-muted-foreground md:table-cell">
+                              {row.section_name ?? row.company_name ?? "—"}
+                            </TableCell>
+                            <TableCell>
+                              <StatusBadge status={row.status} />
+                            </TableCell>
+                            <TableCell className="hidden pr-5 text-right tabular-nums text-muted-foreground sm:table-cell">
+                              {row.marked_at
+                                ? new Intl.DateTimeFormat("en-GB", {
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                    timeZone: "Africa/Dar_es_Salaam",
+                                  }).format(new Date(row.marked_at))
+                                : "—"}
+                            </TableCell>
+                          </TableRow>
+                        ))
+                      ) : (
+                        <TableRow>
+                          <TableCell colSpan={4} className="h-24 text-center text-muted-foreground">
+                            Hakuna mahudhurio yaliyowekwa leo.{" "}
+                            <Link href="/attendance/today" className="text-primary underline-offset-4 hover:underline">
+                              Weka sasa
+                            </Link>
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </TableBody>
+                  </Table>
                 </div>
               </CardContent>
             </Card>
 
-            {(role === "hr" || role === "admin") && (
-              <Card className="hover:shadow-md transition-shadow">
-                <CardHeader>
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <BarChart2 className="h-4 w-4 text-blue-600" />
-                    Payroll Management
-                  </CardTitle>
+            <div className="flex flex-col gap-4 md:gap-6">
+              {isHrAdmin && (
+                <Card>
+                  <CardHeader className="p-5 pb-2">
+                    <CardTitle className="text-base font-semibold">Mishahara ya vibarua</CardTitle>
+                    <CardDescription>Miezi 6. Mwezi huu ni makadirio.</CardDescription>
+                  </CardHeader>
+                  <CardContent className="px-3 pb-4">
+                    <PayrollChart data={payrollTrend} />
+                  </CardContent>
+                </Card>
+              )}
+
+              <Card>
+                <CardHeader className="p-5 pb-3">
+                  <CardTitle className="text-base font-semibold">Njia za haraka</CardTitle>
                   <CardDescription>
-                    Manage periods and generate payslips
+                    {unmarked > 0
+                      ? `${unmarked} bado hawajawekewa alama leo`
+                      : "Wote wamewekewa alama leo"}
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <div className="flex gap-2">
-                    <Button asChild size="sm" variant="outline">
-                      <Link href="/payroll/periods">Full-time</Link>
-                    </Button>
-                    <Button asChild size="sm" variant="outline">
-                      <Link href="/payroll/casual">Casual</Link>
-                    </Button>
-                  </div>
-                </CardContent>
+                <CardFooter className="flex flex-wrap gap-2 p-5 pt-0">
+                  <Button asChild size="sm" variant="outline">
+                    <Link href="/attendance/today">
+                      <ClipboardList />
+                      Leo
+                    </Link>
+                  </Button>
+                  {isHrAdmin && (
+                    <>
+                      <Button asChild size="sm" variant="outline">
+                        <Link href="/payroll/periods">
+                          <Wallet />
+                          Wa kudumu
+                        </Link>
+                      </Button>
+                      <Button asChild size="sm" variant="outline">
+                        <Link href="/payroll/casual">
+                          <Wallet />
+                          Vibarua
+                        </Link>
+                      </Button>
+                    </>
+                  )}
+                  <Button asChild size="sm" variant="outline">
+                    <Link href="/me">
+                      <UserCircle />
+                      Akaunti yangu
+                    </Link>
+                  </Button>
+                </CardFooter>
               </Card>
-            )}
-
-            <Card className="hover:shadow-md transition-shadow">
-              <CardHeader>
-                <CardTitle className="text-base flex items-center gap-2">
-                  <Users className="h-4 w-4 text-purple-600" />
-                  My Profile
-                </CardTitle>
-                <CardDescription>
-                  View your personal attendance and earnings
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Button asChild size="sm" variant="outline">
-                  <Link href="/me">Open My Dashboard</Link>
-                </Button>
-              </CardContent>
-            </Card>
+            </div>
           </div>
         </>
       )}
 
       {/* ════════════════════════════════════════════════════════════════════ */}
-      {/* EMPLOYEE VIEW                                                        */}
+      {/* EMPLOYEE VIEW (employees are normally redirected to /me)            */}
       {/* ════════════════════════════════════════════════════════════════════ */}
       {role === "employee" && (
-        <div className="space-y-5">
+        <div className="flex flex-col gap-4">
           {employeeId ? (
             <>
-              {/* Personal stats for the current month */}
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-sm">
-                  <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1">
-                    Present
-                  </p>
-                  <p className="text-3xl font-bold text-green-700 mt-1">
-                    {myPresent}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    days this month
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-sm">
-                  <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1">
-                    Late
-                  </p>
-                  <p className="text-3xl font-bold text-amber-600 mt-1">
-                    {myLate}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    days this month
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-sm">
-                  <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1">
-                    Absent
-                  </p>
-                  <p className="text-3xl font-bold text-red-600 mt-1">
-                    {myAbsent}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    days this month
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-sm">
-                  <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1">
-                    {myEmployeeType === "casual" ? "Earned" : "Salary"}
-                  </p>
-                  <p className="text-2xl font-bold text-blue-700 mt-1 leading-tight">
-                    {formatCurrency(myEarnings)}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {myEmployeeType === "casual"
-                      ? `${myPresent + myLate} days × ${formatCurrency(myDailyRate)}`
-                      : "monthly salary"}
-                  </p>
-                </div>
+                {[
+                  { label: "Alikuwepo", value: myPresent, tone: "text-present-foreground" },
+                  { label: "Alichelewa", value: myLate, tone: "text-late-foreground" },
+                  { label: "Hakuwepo", value: myAbsent, tone: "text-absent-foreground" },
+                ].map((s) => (
+                  <Card key={s.label}>
+                    <CardHeader className="p-5">
+                      <CardDescription>{s.label}</CardDescription>
+                      <CardTitle className={`text-3xl font-semibold tabular-nums ${s.tone}`}>{s.value}</CardTitle>
+                      <p className="text-xs text-muted-foreground">siku mwezi huu</p>
+                    </CardHeader>
+                  </Card>
+                ))}
+                <Card>
+                  <CardHeader className="p-5">
+                    <CardDescription>{myEmployeeType === "casual" ? "Mapato" : "Mshahara"}</CardDescription>
+                    <CardTitle className="text-2xl font-semibold tabular-nums">{formatCurrency(myEarnings)}</CardTitle>
+                    <p className="text-xs text-muted-foreground">
+                      {myEmployeeType === "casual"
+                        ? `Siku ${myPresent + myLate} × ${formatCurrency(myDailyRate)}`
+                        : "mshahara wa mwezi"}
+                    </p>
+                  </CardHeader>
+                </Card>
               </div>
 
-              {/* Attendance rate progress bar */}
               {myPresent + myLate + myAbsent > 0 && (
                 <Card>
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between mb-2">
-                      <p className="text-sm font-medium">
-                        Attendance Rate this Month
-                      </p>
-                      <Badge
-                        variant={
-                          myAttendanceRate >= 90
-                            ? "success"
-                            : myAttendanceRate >= 70
-                            ? "warning"
-                            : "destructive"
-                        }
-                      >
-                        {myAttendanceRate}%
-                      </Badge>
+                  <CardContent className="p-5">
+                    <div className="mb-2 flex items-center justify-between">
+                      <p className="text-sm font-medium">Kiwango cha mahudhurio mwezi huu</p>
+                      <Badge variant="outline" className="rounded-md">{myAttendanceRate}%</Badge>
                     </div>
-                    <div className="w-full bg-muted rounded-full h-2.5">
-                      <div
-                        className={`h-2.5 rounded-full transition-all ${
-                          myAttendanceRate >= 90
-                            ? "bg-green-500"
-                            : myAttendanceRate >= 70
-                            ? "bg-amber-500"
-                            : "bg-red-500"
-                        }`}
-                        style={{ width: `${myAttendanceRate}%` }}
-                      />
+                    <div className="h-2.5 w-full rounded-full bg-muted">
+                      <div className="h-2.5 rounded-full bg-primary transition-all" style={{ width: `${myAttendanceRate}%` }} />
                     </div>
-                    <p className="text-xs text-muted-foreground mt-1.5">
-                      {myPresent + myLate} out of{" "}
-                      {myPresent + myLate + myAbsent} days marked
+                    <p className="mt-1.5 text-xs text-muted-foreground">
+                      Siku {myPresent + myLate} kati ya {myPresent + myLate + myAbsent} zilizowekewa alama
                     </p>
                   </CardContent>
                 </Card>
               )}
 
-              {/* Quick links */}
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <Card className="hover:shadow-md transition-shadow">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-base flex items-center gap-2">
-                      <Calendar className="h-4 w-4" />
-                      Attendance Calendar
-                    </CardTitle>
-                    <CardDescription>
-                      View monthly record and request corrections
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Button asChild size="sm" variant="outline">
-                      <Link href="/me">View Calendar</Link>
-                    </Button>
-                  </CardContent>
-                </Card>
-
-                <Card className="hover:shadow-md transition-shadow">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-base flex items-center gap-2">
-                      <FileText className="h-4 w-4" />
-                      My Payslips
-                    </CardTitle>
-                    <CardDescription>
-                      Download payslips and track earnings
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Button asChild size="sm" variant="outline">
-                      <Link href="/me">View Payslips</Link>
-                    </Button>
-                  </CardContent>
-                </Card>
-
-                <Card className="hover:shadow-md transition-shadow">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-base flex items-center gap-2">
-                      <DollarSign className="h-4 w-4" />
-                      Salary Advance
-                    </CardTitle>
-                    <CardDescription>
-                      Request or track advance repayments
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Button asChild size="sm" variant="outline">
-                      <Link href="/me">Request Advance</Link>
-                    </Button>
-                  </CardContent>
-                </Card>
+              <div className="grid gap-4 sm:grid-cols-3">
+                {[
+                  { icon: Calendar, title: "Kalenda ya mahudhurio", detail: "Angalia mwezi na omba marekebisho", cta: "Fungua kalenda" },
+                  { icon: FileText, title: "Hati za mshahara", detail: "Pakua hati zako za mshahara", cta: "Ona hati" },
+                  { icon: HandCoins, title: "Mkopo wa mshahara", detail: "Omba au fuatilia mkopo", cta: "Omba mkopo" },
+                ].map((q) => (
+                  <Card key={q.title}>
+                    <CardHeader className="p-5 pb-2">
+                      <CardTitle className="flex items-center gap-2 text-base font-semibold">
+                        <q.icon className="size-4" />
+                        {q.title}
+                      </CardTitle>
+                      <CardDescription>{q.detail}</CardDescription>
+                    </CardHeader>
+                    <CardFooter className="p-5 pt-2">
+                      <Button asChild size="sm" variant="outline">
+                        <Link href="/me">{q.cta}</Link>
+                      </Button>
+                    </CardFooter>
+                  </Card>
+                ))}
               </div>
             </>
           ) : (
             <Card>
               <CardContent className="p-8 text-center text-muted-foreground">
-                <Users className="h-10 w-10 mx-auto mb-3 opacity-30" />
-                <p className="font-medium">No employee record linked</p>
-                <p className="text-xs mt-1">
-                  Contact HR to link your employee profile.
-                </p>
+                <Users className="mx-auto mb-3 h-10 w-10 opacity-30" />
+                <p className="font-medium">Hakuna rekodi ya mfanyakazi iliyounganishwa</p>
+                <p className="mt-1 text-xs">Wasiliana na HR waunganishe wasifu wako.</p>
               </CardContent>
             </Card>
           )}
