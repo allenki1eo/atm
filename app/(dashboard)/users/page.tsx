@@ -487,7 +487,7 @@ export default function UsersPage() {
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <KeyRound className="h-5 w-5 text-amber-600" />
+              <KeyRound className="h-5 w-5 text-warning-foreground" />
               Badilisha Nywila
             </DialogTitle>
             <DialogDescription>
@@ -529,7 +529,7 @@ export default function UsersPage() {
       <Dialog open={!!newCredentials} onOpenChange={(o) => !o && setNewCredentials(null)}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-green-700">
+            <DialogTitle className="flex items-center gap-2 text-success-foreground">
               <Check className="h-5 w-5" />
               Akaunti Imeundwa
             </DialogTitle>

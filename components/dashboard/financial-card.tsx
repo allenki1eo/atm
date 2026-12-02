@@ -73,26 +73,26 @@ export function FinancialCard({ employeeId, onRequestAdvance }: FinancialCardPro
         {/* Net balance - hero number */}
         <div className={cn(
           "rounded-lg p-4 text-center",
-          isPositive ? "bg-green-50" : "bg-red-50"
+          isPositive ? "bg-success" : "bg-danger"
         )}>
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-1">
             Bakaa ya Wazi
           </p>
           <div className="flex items-center justify-center gap-2">
             {isPositive ? (
-              <TrendingUp className="h-5 w-5 text-green-600" />
+              <TrendingUp className="h-5 w-5 text-success-foreground" />
             ) : (
-              <TrendingDown className="h-5 w-5 text-red-600" />
+              <TrendingDown className="h-5 w-5 text-danger-foreground" />
             )}
             <p className={cn(
               "text-3xl font-bold",
-              isPositive ? "text-green-700" : "text-red-700"
+              isPositive ? "text-success-foreground" : "text-danger-foreground"
             )}>
               {formatCurrency(Math.abs(financial.net_amount))}
             </p>
           </div>
           {!isPositive && (
-            <p className="text-xs text-red-600 mt-1">Deni kwa kampuni</p>
+            <p className="text-xs text-danger-foreground mt-1">Deni kwa kampuni</p>
           )}
         </div>
 
@@ -104,7 +104,7 @@ export function FinancialCard({ employeeId, onRequestAdvance }: FinancialCardPro
                 ? `Siku ${attendance.effective_days} × ${formatCurrency(financial.daily_rate)}/siku`
                 : "Mshahara wa mwezi"}
             </span>
-            <span className="font-medium text-green-700">
+            <span className="font-medium text-success-foreground">
               <ArrowUpRight className="h-3 w-3 inline" />
               {formatCurrency(baseGross)}
             </span>
@@ -113,7 +113,7 @@ export function FinancialCard({ employeeId, onRequestAdvance }: FinancialCardPro
           {employee.type === "casual" && totalOvertime > 0 && (
             <div className="flex justify-between items-center text-sm">
               <span className="text-muted-foreground">Overtime cash</span>
-              <span className="font-medium text-green-700">
+              <span className="font-medium text-success-foreground">
                 <ArrowUpRight className="h-3 w-3 inline" />
                 {formatCurrency(totalOvertime)}
               </span>
@@ -122,7 +122,7 @@ export function FinancialCard({ employeeId, onRequestAdvance }: FinancialCardPro
 
           <div className="flex justify-between items-center text-sm">
             <span className="text-muted-foreground">Jumla kabla ya makato</span>
-            <span className="font-medium text-green-700">
+            <span className="font-medium text-success-foreground">
               {formatCurrency(financial.gross_amount)}
             </span>
           </div>
@@ -130,7 +130,7 @@ export function FinancialCard({ employeeId, onRequestAdvance }: FinancialCardPro
           {salaryAdvances > 0 && (
             <div className="flex justify-between items-center text-sm">
               <span className="text-muted-foreground">Salary advance</span>
-              <span className="font-medium text-red-600">
+              <span className="font-medium text-danger-foreground">
                 <ArrowDownRight className="h-3 w-3 inline" />
                 -{formatCurrency(salaryAdvances)}
               </span>
@@ -140,7 +140,7 @@ export function FinancialCard({ employeeId, onRequestAdvance }: FinancialCardPro
           {foodAdvanceAmount > 0 && (
             <div className="flex justify-between items-center text-sm">
               <span className="text-muted-foreground">Food advance</span>
-              <span className="font-medium text-red-600">
+              <span className="font-medium text-danger-foreground">
                 <ArrowDownRight className="h-3 w-3 inline" />
                 -{formatCurrency(foodAdvanceAmount)}
               </span>
@@ -149,7 +149,7 @@ export function FinancialCard({ employeeId, onRequestAdvance }: FinancialCardPro
 
           <div className="border-t pt-2 flex justify-between items-center text-sm font-semibold">
             <span>Malipo ya Wazi</span>
-            <span className={isPositive ? "text-green-700" : "text-red-700"}>
+            <span className={isPositive ? "text-success-foreground" : "text-danger-foreground"}>
               {formatCurrency(financial.net_amount)}
             </span>
           </div>
@@ -158,27 +158,27 @@ export function FinancialCard({ employeeId, onRequestAdvance }: FinancialCardPro
         {/* Attendance summary */}
         <div className="grid grid-cols-3 gap-2 rounded-lg bg-muted/30 p-3">
           <div className="text-center">
-            <p className="text-lg font-bold text-green-700">{attendance.present}</p>
+            <p className="text-lg font-bold text-success-foreground">{attendance.present}</p>
             <p className="text-xs text-muted-foreground">Alikuwepo</p>
           </div>
           <div className="text-center">
-            <p className="text-lg font-bold text-amber-700">{attendance.late}</p>
+            <p className="text-lg font-bold text-warning-foreground">{attendance.late}</p>
             <p className="text-xs text-muted-foreground">Alichelewa</p>
           </div>
           <div className="text-center">
-            <p className="text-lg font-bold text-red-700">{attendance.absent}</p>
+            <p className="text-lg font-bold text-danger-foreground">{attendance.absent}</p>
             <p className="text-xs text-muted-foreground">Hakuwepo</p>
           </div>
         </div>
 
         {employee.type !== "casual" && totalOvertime > 0 && (
-          <div className="rounded-lg border border-blue-200 bg-blue-50/50 p-3 space-y-1.5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">
+          <div className="rounded-lg border border-info-foreground/25 bg-info/50 p-3 space-y-1.5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-info-foreground">
               Malipo ya Ziada (Overtime)
             </p>
             <div className="flex justify-between items-center">
               <span className="text-sm text-muted-foreground">Overtime cash — malipo tofauti</span>
-              <span className="font-bold text-blue-700">{formatCurrency(totalOvertime)}</span>
+              <span className="font-bold text-info-foreground">{formatCurrency(totalOvertime)}</span>
             </div>
             <p className="text-xs text-muted-foreground">Haiingizwi kwenye payslip</p>
           </div>

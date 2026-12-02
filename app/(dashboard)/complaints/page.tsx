@@ -165,14 +165,14 @@ export default function ComplaintsPage() {
       </div>
 
       {isEmployee && (
-        <Card className="border-green-200 bg-green-50/60">
+        <Card className="border-success-foreground/25 bg-success/60">
           <CardContent className="p-4 flex items-start gap-3">
-            <ShieldCheck className="h-5 w-5 text-green-700 shrink-0 mt-0.5" />
+            <ShieldCheck className="h-5 w-5 text-success-foreground shrink-0 mt-0.5" />
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-green-950">
+              <p className="text-sm font-semibold text-success-foreground">
                 Visible to HR/Admin only
               </p>
-              <p className="text-xs text-green-800">
+              <p className="text-xs text-success-foreground">
                 Supervisors cannot view complaint cases from the API or the menu.
                 New cases should be acknowledged within 3 working days.
               </p>
@@ -185,13 +185,13 @@ export default function ComplaintsPage() {
       <div className="grid grid-cols-2 gap-2 max-w-md">
         <Card>
           <CardContent className="p-3">
-            <p className="text-xl font-bold text-amber-600">{openCount}</p>
+            <p className="text-xl font-bold text-warning-foreground">{openCount}</p>
             <p className="text-xs text-muted-foreground">Inasubiri jibu</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-3">
-            <p className="text-xl font-bold text-green-600">{resolvedCount}</p>
+            <p className="text-xl font-bold text-success-foreground">{resolvedCount}</p>
             <p className="text-xs text-muted-foreground">Imejibiwa</p>
           </CardContent>
         </Card>
@@ -209,7 +209,7 @@ export default function ComplaintsPage() {
       ) : (
         <div className="space-y-3">
           {rows.map((c) => (
-            <Card key={c.id} className={isComplaintOpen(c.status) ? "border-amber-200" : ""}>
+            <Card key={c.id} className={isComplaintOpen(c.status) ? "border-warning-foreground/25" : ""}>
               <CardHeader className="pb-2">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
@@ -243,8 +243,8 @@ export default function ComplaintsPage() {
                   {c.message}
                 </div>
                 {c.response && (
-                  <div className="rounded-lg border-l-4 border-green-400 bg-green-50/60 p-3">
-                    <p className="text-xs text-green-800 font-medium mb-1">
+                  <div className="rounded-lg border-l-4 border-success-foreground/45 bg-success/60 p-3">
+                    <p className="text-xs text-success-foreground font-medium mb-1">
                       Jibu la HR {c.responded_at && `· ${formatDate(c.responded_at)}`}
                     </p>
                     <p className="text-sm whitespace-pre-wrap">{c.response}</p>

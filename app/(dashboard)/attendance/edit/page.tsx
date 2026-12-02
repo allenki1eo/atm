@@ -34,10 +34,10 @@ interface AttendanceRecord {
 }
 
 const statusConfig: Record<Status, { label: string; icon: React.ElementType; btn: string; badge: string }> = {
-  present: { label: "Alikuwepo", icon: Check, btn: "bg-green-500 hover:bg-green-600 text-white", badge: "bg-green-100 text-green-800 border-green-200" },
-  absent:  { label: "Hakuwepo",  icon: X,     btn: "bg-red-500 hover:bg-red-600 text-white",     badge: "bg-red-100 text-red-800 border-red-200" },
-  late:    { label: "Alichelewa",icon: Clock,  btn: "bg-amber-500 hover:bg-amber-600 text-white", badge: "bg-amber-100 text-amber-800 border-amber-200" },
-  half_day:{ label: "Nusu Siku", icon: Minus,  btn: "bg-blue-500 hover:bg-blue-600 text-white",  badge: "bg-blue-100 text-blue-800 border-blue-200" },
+  present: { label: "Alikuwepo", icon: Check, btn: "bg-green-500 hover:bg-green-600 text-white", badge: "bg-success text-success-foreground border-success-foreground/25" },
+  absent:  { label: "Hakuwepo",  icon: X,     btn: "bg-red-500 hover:bg-red-600 text-white",     badge: "bg-danger text-danger-foreground border-danger-foreground/25" },
+  late:    { label: "Alichelewa",icon: Clock,  btn: "bg-amber-500 hover:bg-amber-600 text-white", badge: "bg-warning text-warning-foreground border-warning-foreground/25" },
+  half_day:{ label: "Nusu Siku", icon: Minus,  btn: "bg-blue-500 hover:bg-blue-600 text-white",  badge: "bg-info text-info-foreground border-info-foreground/25" },
 };
 
 function todayString() {
@@ -231,7 +231,7 @@ export default function AttendanceEditPage() {
 
       {/* Locked warning */}
       {lockedCount > 0 && (
-        <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+        <div className="flex items-start gap-2 rounded-lg border border-warning-foreground/25 bg-warning p-3 text-sm text-warning-foreground">
           <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
           <span>
             <strong>{lockedCount}</strong> rekodi zimefungwa — zinaweza kubadilishwa na admin (mabadiliko yatahifadhiwa).
@@ -348,7 +348,7 @@ export default function AttendanceEditPage() {
                           <div>
                             <p className="font-medium text-sm">{rec.employee_name}</p>
                             {rec.is_locked ? (
-                              <span className="text-xs text-amber-600 font-medium">🔒 Imefungwa</span>
+                              <span className="text-xs text-warning-foreground font-medium">🔒 Imefungwa</span>
                             ) : (
                               <span className="text-xs text-muted-foreground">{rec.type}</span>
                             )}

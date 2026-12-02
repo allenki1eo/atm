@@ -126,7 +126,7 @@ export function AttendanceTimesFields({
         </div>
       </div>
       {lateByRule && (
-        <p className="text-[11px] text-amber-700">
+        <p className="text-[11px] text-warning-foreground">
           Baada ya muda wa kuanza kazi — hali itakuwa Late isipokuwa ubadilishe.
         </p>
       )}

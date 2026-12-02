@@ -281,7 +281,7 @@ export default function PayrollPeriodsPage() {
       </div>
 
       {/* Current month quick info */}
-      <Card className="border-blue-200 bg-blue-50/50 dark:border-blue-900 dark:bg-blue-950/30">
+      <Card className="border-info-foreground/25 bg-info/50 ">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">
             Mwezi Huu: {MONTHS[now.getMonth()]} {now.getFullYear()}
@@ -396,7 +396,7 @@ export default function PayrollPeriodsPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Lock className="h-5 w-5 text-amber-500" />
+              <Lock className="h-5 w-5 text-warning-foreground" />
               Funga Kipindi cha Mishahara
             </DialogTitle>
             <DialogDescription>
@@ -435,7 +435,7 @@ export default function PayrollPeriodsPage() {
             <div className="rounded-lg border p-3 text-sm space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 font-medium">
-                  <AlertTriangle className="h-4 w-4 text-amber-600" />
+                  <AlertTriangle className="h-4 w-4 text-warning-foreground" />
                   Tahadhari kabla ya kufunga
                 </div>
                 {warningsLoading ? (
@@ -536,7 +536,7 @@ export default function PayrollPeriodsPage() {
                 <Card>
                   <CardContent className="pt-4 pb-3">
                     <p className="text-xs text-muted-foreground">Jumla Gross</p>
-                    <p className="text-lg font-bold text-blue-600">
+                    <p className="text-lg font-bold text-info-foreground">
                       {formatCurrency(visiblePreviewEmployees.reduce((s, r) => s + r.gross_amount, 0))}
                     </p>
                   </CardContent>
@@ -544,7 +544,7 @@ export default function PayrollPeriodsPage() {
                 <Card>
                   <CardContent className="pt-4 pb-3">
                     <p className="text-xs text-muted-foreground">Jumla Net</p>
-                    <p className="text-lg font-bold text-green-600">
+                    <p className="text-lg font-bold text-success-foreground">
                       {formatCurrency(visiblePreviewEmployees.reduce((s, r) => s + r.net_amount, 0))}
                     </p>
                   </CardContent>
@@ -579,7 +579,7 @@ export default function PayrollPeriodsPage() {
                         <TableCell className="text-right hidden lg:table-cell text-sm text-destructive">
                           {row.total_deductions > 0 ? formatCurrency(row.total_deductions) : "—"}
                         </TableCell>
-                        <TableCell className="text-right font-bold text-green-700">
+                        <TableCell className="text-right font-bold text-success-foreground">
                           {formatCurrency(row.net_amount)}
                         </TableCell>
                       </TableRow>
@@ -666,7 +666,7 @@ export default function PayrollPeriodsPage() {
                       <TableCell className="text-right text-sm text-destructive">
                         {ps.total_deductions > 0 ? formatCurrency(ps.total_deductions) : "—"}
                       </TableCell>
-                      <TableCell className="text-right font-bold text-green-700">
+                      <TableCell className="text-right font-bold text-success-foreground">
                         {formatCurrency(ps.net_amount)}
                       </TableCell>
                       <TableCell>

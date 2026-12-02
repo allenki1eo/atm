@@ -337,14 +337,14 @@ export default function AdvancesPage() {
         <Card className="border-l-4 border-l-green-500">
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="rounded-lg bg-green-50 p-2">
-                <TrendingUp className="h-5 w-5 text-green-600" />
+              <div className="rounded-lg bg-success p-2">
+                <TrendingUp className="h-5 w-5 text-success-foreground" />
               </div>
               <div>
                 <p className="text-xs text-muted-foreground uppercase tracking-wide">
                   Kampuni Inadaiwa
                 </p>
-                <p className="text-xl font-bold text-green-700">
+                <p className="text-xl font-bold text-success-foreground">
                   {formatCurrency(totalOwedToEmployees)}
                 </p>
                 <p className="text-xs text-muted-foreground">Malipo yanayostahili</p>
@@ -356,14 +356,14 @@ export default function AdvancesPage() {
         <Card className="border-l-4 border-l-red-500">
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="rounded-lg bg-red-50 p-2">
-                <TrendingDown className="h-5 w-5 text-red-600" />
+              <div className="rounded-lg bg-danger p-2">
+                <TrendingDown className="h-5 w-5 text-danger-foreground" />
               </div>
               <div>
                 <p className="text-xs text-muted-foreground uppercase tracking-wide">
                   Wafanyakazi Inadaiwa
                 </p>
-                <p className="text-xl font-bold text-red-700">
+                <p className="text-xl font-bold text-danger-foreground">
                   {formatCurrency(totalOwedByEmployees)}
                 </p>
                 <p className="text-xs text-muted-foreground">Mikopo isiyolipwa</p>
@@ -414,7 +414,7 @@ export default function AdvancesPage() {
                   advanceRequests.map((r) => (
                     <TableRow key={r.id}>
                       <TableCell className="font-medium">{r.employee_name}</TableCell>
-                      <TableCell className="text-red-700 font-semibold">
+                      <TableCell className="text-danger-foreground font-semibold">
                         {formatCurrency(r.amount)}
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
@@ -428,7 +428,7 @@ export default function AdvancesPage() {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-7 text-xs text-green-700 hover:bg-green-50"
+                            className="h-7 text-xs text-success-foreground hover:bg-success"
                             disabled={reviewRequestMutation.isPending}
                             onClick={() => {
                               const rawDeduction = window.prompt(
@@ -459,7 +459,7 @@ export default function AdvancesPage() {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-7 text-xs text-red-700 hover:bg-red-50"
+                            className="h-7 text-xs text-danger-foreground hover:bg-danger"
                             disabled={reviewRequestMutation.isPending}
                             onClick={() => {
                               const note = window.prompt("Sababu ya kukataa (hiari):") ?? undefined;
@@ -530,7 +530,7 @@ export default function AdvancesPage() {
                       <TableCell className="hidden sm:table-cell text-muted-foreground">
                         {emp.department ?? "—"}
                       </TableCell>
-                      <TableCell className={emp.balance >= 0 ? "text-green-700 font-semibold" : "text-red-700 font-semibold"}>
+                      <TableCell className={emp.balance >= 0 ? "text-success-foreground font-semibold" : "text-danger-foreground font-semibold"}>
                         {formatCurrency(Math.abs(emp.balance))}
                       </TableCell>
                       <TableCell>
@@ -611,7 +611,7 @@ export default function AdvancesPage() {
                             <Badge variant="success">Imelipwa</Badge>
                           ) : (
                             <>
-                              <p className="text-sm font-bold text-red-700">{formatCurrency(totalRemaining)} iliyobaki</p>
+                              <p className="text-sm font-bold text-danger-foreground">{formatCurrency(totalRemaining)} iliyobaki</p>
                               <p className="text-xs text-muted-foreground">{formatCurrency(totalMonthly)}/mwezi</p>
                             </>
                           )}
@@ -655,7 +655,7 @@ export default function AdvancesPage() {
                                 return (
                                   <tr key={s.id} className={s.status === "cleared" ? "opacity-50" : ""}>
                                     <td className="py-1">{formatCurrency(s.total_debt)}</td>
-                                    <td className={`py-1 font-semibold ${s.remaining_debt > 0 ? "text-red-700" : "text-green-700"}`}>
+                                    <td className={`py-1 font-semibold ${s.remaining_debt > 0 ? "text-danger-foreground" : "text-success-foreground"}`}>
                                       {formatCurrency(s.remaining_debt)}
                                     </td>
                                     <td className="py-1">{formatCurrency(s.monthly_deduction)}</td>
@@ -673,7 +673,7 @@ export default function AdvancesPage() {
                                         <Button
                                           size="sm"
                                           variant="ghost"
-                                          className="h-6 text-xs text-green-700 hover:bg-green-50"
+                                          className="h-6 text-xs text-success-foreground hover:bg-success"
                                           disabled={clearScheduleMutation.isPending}
                                           onClick={() => clearScheduleMutation.mutate(s.id)}
                                         >
@@ -756,7 +756,7 @@ export default function AdvancesPage() {
                           {TX_LABELS[tx.type] ?? tx.type}
                         </Badge>
                       </TableCell>
-                      <TableCell className={tx.amount >= 0 ? "text-green-700 font-semibold" : "text-red-600 font-semibold"}>
+                      <TableCell className={tx.amount >= 0 ? "text-success-foreground font-semibold" : "text-danger-foreground font-semibold"}>
                         {tx.amount >= 0 ? "+" : ""}{formatCurrency(tx.amount)}
                       </TableCell>
                       <TableCell className="hidden sm:table-cell text-muted-foreground text-sm">
@@ -810,7 +810,7 @@ export default function AdvancesPage() {
 
               {/* Warning if existing debt */}
               {existingActive.length > 0 && (
-                <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800">
+                <div className="flex items-start gap-2 rounded-md border border-warning-foreground/25 bg-warning p-2 text-xs text-warning-foreground">
                   <AlertTriangle className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
                   <span>
                     Mfanyakazi huyu ana deni linaloendelea la {formatCurrency(existingDebt)}.

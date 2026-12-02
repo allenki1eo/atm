@@ -140,10 +140,10 @@ export default function AttendanceImportPage() {
           </div>
           <div className="flex flex-wrap gap-3 text-xs">
             {[
-              { code: "P", label: "Present (Alikuwepo)", color: "bg-green-100 text-green-800" },
-              { code: "A", label: "Absent (Hakuwepo)", color: "bg-red-100 text-red-800" },
-              { code: "L", label: "Late (Alichelewa)", color: "bg-amber-100 text-amber-800" },
-              { code: "H", label: "Half Day (Nusu Siku)", color: "bg-blue-100 text-blue-800" },
+              { code: "P", label: "Present (Alikuwepo)", color: "bg-success text-success-foreground" },
+              { code: "A", label: "Absent (Hakuwepo)", color: "bg-danger text-danger-foreground" },
+              { code: "L", label: "Late (Alichelewa)", color: "bg-warning text-warning-foreground" },
+              { code: "H", label: "Half Day (Nusu Siku)", color: "bg-info text-info-foreground" },
             ].map((s) => (
               <span key={s.code} className={`rounded px-2 py-1 font-medium ${s.color}`}>
                 {s.code} = {s.label}
@@ -163,15 +163,15 @@ export default function AttendanceImportPage() {
           {summary && (
             <div className="grid grid-cols-3 gap-2">
               <Card><CardContent className="p-3 text-center">
-                <p className="text-xl font-bold text-green-600">{summary.total_records_written}</p>
+                <p className="text-xl font-bold text-success-foreground">{summary.total_records_written}</p>
                 <p className="text-xs text-muted-foreground">Zilizoingizwa</p>
               </CardContent></Card>
               <Card><CardContent className="p-3 text-center">
-                <p className="text-xl font-bold text-blue-600">{summary.total_employees}</p>
+                <p className="text-xl font-bold text-info-foreground">{summary.total_employees}</p>
                 <p className="text-xs text-muted-foreground">Wafanyakazi</p>
               </CardContent></Card>
               <Card><CardContent className="p-3 text-center">
-                <p className="text-xl font-bold text-amber-600">{summary.skipped_locked}</p>
+                <p className="text-xl font-bold text-warning-foreground">{summary.skipped_locked}</p>
                 <p className="text-xs text-muted-foreground">Zilizorukwa</p>
               </CardContent></Card>
             </div>
@@ -200,7 +200,7 @@ export default function AttendanceImportPage() {
                       )}
                     </TableCell>
                     <TableCell>
-                      <span className="flex items-center gap-1 text-green-600">
+                      <span className="flex items-center gap-1 text-success-foreground">
                         <CheckCircle2 className="h-3 w-3" />
                         {r.dates_processed}
                       </span>
@@ -238,7 +238,7 @@ export default function AttendanceImportPage() {
               )}
             </div>
 
-            <div className="rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">
+            <div className="rounded-lg bg-warning border border-warning-foreground/25 p-3 text-xs text-warning-foreground">
               <strong>Kumbuka:</strong> Tarehe zilizofungwa na za baadaye zitarukwa. Data iliyopo
               itabadilishwa na data mpya (isipokuwa imefungwa).
             </div>

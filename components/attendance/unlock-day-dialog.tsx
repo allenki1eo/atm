@@ -33,7 +33,7 @@ export function UnlockDayDialog({ date, onUnlocked }: UnlockDayDialogProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" className="text-emerald-700 border-emerald-200 hover:bg-emerald-50">
+        <Button variant="outline" className="text-success-foreground border-success-foreground/25 hover:bg-success">
           <Unlock className="h-4 w-4 mr-2" />
           Unlock Day
         </Button>
@@ -41,7 +41,7 @@ export function UnlockDayDialog({ date, onUnlocked }: UnlockDayDialogProps) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Unlock className="h-5 w-5 text-emerald-600" />
+            <Unlock className="h-5 w-5 text-success-foreground" />
             Unlock Attendance for {formatDate(date)}
           </DialogTitle>
           <DialogDescription>
@@ -49,9 +49,9 @@ export function UnlockDayDialog({ date, onUnlocked }: UnlockDayDialogProps) {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3">
-          <AlertTriangle className="h-4 w-4 text-amber-600 mt-0.5 shrink-0" />
-          <div className="text-sm text-amber-800">
+        <div className="flex items-start gap-3 rounded-lg border border-warning-foreground/25 bg-warning p-3">
+          <AlertTriangle className="h-4 w-4 text-warning-foreground mt-0.5 shrink-0" />
+          <div className="text-sm text-warning-foreground">
             <p className="font-medium">Admin override</p>
             <p className="text-xs mt-1">
               Only unlock if corrections are genuinely needed. Lock the day again when done.

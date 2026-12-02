@@ -226,13 +226,13 @@ export default function CasualPayrollPage() {
         <Card>
           <CardContent className="p-3">
             <p className="text-xs text-muted-foreground uppercase tracking-wide">Jumla Gross</p>
-            <p className="text-lg font-bold text-blue-700">{formatCurrency(totalGross)}</p>
+            <p className="text-lg font-bold text-info-foreground">{formatCurrency(totalGross)}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-3">
             <p className="text-xs text-muted-foreground uppercase tracking-wide">Mikopo</p>
-            <p className="text-lg font-bold text-red-600">-{formatCurrency(totalAdvances)}</p>
+            <p className="text-lg font-bold text-danger-foreground">-{formatCurrency(totalAdvances)}</p>
             {totalFoodAdvances > 0 && (
               <p className="text-xs text-muted-foreground">Food: {formatCurrency(totalFoodAdvances)}</p>
             )}
@@ -241,7 +241,7 @@ export default function CasualPayrollPage() {
         <Card>
           <CardContent className="p-3">
             <p className="text-xs text-muted-foreground uppercase tracking-wide">Jumla Malipo</p>
-            <p className="text-lg font-bold text-green-700">{formatCurrency(totalNet)}</p>
+            <p className="text-lg font-bold text-success-foreground">{formatCurrency(totalNet)}</p>
           </CardContent>
         </Card>
       </div>
@@ -287,7 +287,7 @@ export default function CasualPayrollPage() {
                   </div>
                   <div className="text-right shrink-0">
                     <p className="text-xs text-muted-foreground">Malipo</p>
-                    <p className="text-sm font-bold text-green-700">{formatCurrency(companyNet)}</p>
+                    <p className="text-sm font-bold text-success-foreground">{formatCurrency(companyNet)}</p>
                   </div>
                 </div>
               </CardHeader>
@@ -306,7 +306,7 @@ export default function CasualPayrollPage() {
                           <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                             {sectionName} — {employees.length} wafanyakazi
                           </span>
-                          <span className="text-xs font-medium text-green-700">
+                          <span className="text-xs font-medium text-success-foreground">
                             {formatCurrency(sectionNet)}
                           </span>
                         </div>
@@ -343,7 +343,7 @@ export default function CasualPayrollPage() {
                                   <TableCell className="hidden sm:table-cell text-right text-sm text-muted-foreground">
                                     {formatCurrency(row.daily_rate)}
                                   </TableCell>
-                                  <TableCell className="hidden sm:table-cell text-right text-sm text-blue-700">
+                                  <TableCell className="hidden sm:table-cell text-right text-sm text-info-foreground">
                                     {formatCurrency(row.gross_amount)}
                                     {row.total_overtime > 0 && (
                                       <p className="text-[11px] text-muted-foreground">
@@ -351,10 +351,10 @@ export default function CasualPayrollPage() {
                                       </p>
                                     )}
                                   </TableCell>
-                                  <TableCell className="hidden sm:table-cell text-right text-sm text-red-600">
+                                  <TableCell className="hidden sm:table-cell text-right text-sm text-danger-foreground">
                                     {row.advances > 0 ? `-${formatCurrency(row.advances)}` : "—"}
                                   </TableCell>
-                                  <TableCell className="text-right font-semibold text-green-700">
+                                  <TableCell className="text-right font-semibold text-success-foreground">
                                     {formatCurrency(row.net_amount)}
                                   </TableCell>
                                 </TableRow>
@@ -363,11 +363,11 @@ export default function CasualPayrollPage() {
                               <TableRow className="bg-muted/20 font-medium border-t-2">
                                 <TableCell colSpan={3} className="text-sm">Jumla ya Sehemu</TableCell>
                                 <TableCell className="hidden sm:table-cell" />
-                                <TableCell className="hidden sm:table-cell text-right text-sm text-blue-700">
+                                <TableCell className="hidden sm:table-cell text-right text-sm text-info-foreground">
                                   {formatCurrency(sectionGross)}
                                 </TableCell>
                                 <TableCell className="hidden sm:table-cell" />
-                                <TableCell className="text-right font-bold text-green-700">
+                                <TableCell className="text-right font-bold text-success-foreground">
                                   {formatCurrency(sectionNet)}
                                 </TableCell>
                               </TableRow>
@@ -385,7 +385,7 @@ export default function CasualPayrollPage() {
                       <span className="text-sm text-muted-foreground mr-4">
                         Gross: {formatCurrency(companyGross)}
                       </span>
-                      <span className="text-sm font-bold text-green-700">
+                      <span className="text-sm font-bold text-success-foreground">
                         Malipo: {formatCurrency(companyNet)}
                       </span>
                     </div>
@@ -399,15 +399,15 @@ export default function CasualPayrollPage() {
 
       {/* Grand total */}
       {filtered.length > 0 && (
-        <Card className="border-2 border-green-200 bg-green-50/50">
+        <Card className="border-2 border-success-foreground/25 bg-success/50">
           <CardContent className="p-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <p className="font-semibold text-sm">Jumla Kuu — {MONTHS[parseInt(selectedMonth) - 1]} {selectedYear}</p>
               <div className="flex flex-wrap gap-4 text-sm">
                 <span>Wafanyakazi: <strong>{filtered.length}</strong></span>
-                <span className="text-blue-700">Gross: <strong>{formatCurrency(totalGross)}</strong></span>
-                <span className="text-red-600">Mikopo: <strong>-{formatCurrency(totalAdvances)}</strong></span>
-                <span className="text-green-700">Malipo: <strong>{formatCurrency(totalNet)}</strong></span>
+                <span className="text-info-foreground">Gross: <strong>{formatCurrency(totalGross)}</strong></span>
+                <span className="text-danger-foreground">Mikopo: <strong>-{formatCurrency(totalAdvances)}</strong></span>
+                <span className="text-success-foreground">Malipo: <strong>{formatCurrency(totalNet)}</strong></span>
               </div>
             </div>
           </CardContent>

@@ -54,6 +54,15 @@
   --color-half-foreground: var(--half-foreground);
   --color-pending: var(--pending);
   --color-pending-foreground: var(--pending-foreground);
+  /* Generic semantic aliases (fixed, never follow the theme colour). */
+  --color-success: var(--present);
+  --color-success-foreground: var(--present-foreground);
+  --color-warning: var(--late);
+  --color-warning-foreground: var(--late-foreground);
+  --color-info: var(--leave);
+  --color-info-foreground: var(--leave-foreground);
+  --color-danger: var(--absent);
+  --color-danger-foreground: var(--absent-foreground);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);

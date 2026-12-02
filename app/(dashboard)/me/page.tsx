@@ -608,7 +608,7 @@ export default function MePage() {
                 <div className="grid gap-3 sm:grid-cols-4">
                   <div className="rounded-lg border p-3 sm:col-span-2">
                     <p className="text-xs text-muted-foreground">Fedha Inayohitajika</p>
-                    <p className="text-2xl font-bold text-green-700">
+                    <p className="text-2xl font-bold text-success-foreground">
                       {formatCurrency(previousMonthSummary.financial.net_amount)}
                     </p>
                     <p className="text-xs text-muted-foreground mt-1">
@@ -628,7 +628,7 @@ export default function MePage() {
                   </div>
                   <div className="rounded-lg border p-3">
                     <p className="text-xs text-muted-foreground">Makato</p>
-                    <p className="text-lg font-bold text-red-700">
+                    <p className="text-lg font-bold text-danger-foreground">
                       {formatCurrency(previousMonthSummary.financial.total_advances)}
                     </p>
                     <p className="text-xs text-muted-foreground mt-1">
@@ -675,7 +675,7 @@ export default function MePage() {
                   ))}
                   <div className="border-t pt-3 flex justify-between font-semibold text-sm">
                     <span>Bakaa Halisi</span>
-                    <span className={txData.balance >= 0 ? "text-green-700" : "text-red-700"}>
+                    <span className={txData.balance >= 0 ? "text-success-foreground" : "text-danger-foreground"}>
                       {formatCurrency(txData.balance)}
                     </span>
                   </div>
@@ -791,7 +791,7 @@ export default function MePage() {
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="rounded-lg border p-3">
                   <p className="text-xs text-muted-foreground">Deni lililobaki</p>
-                  <p className="text-lg font-bold text-red-700">{formatCurrency(advanceRemaining)}</p>
+                  <p className="text-lg font-bold text-danger-foreground">{formatCurrency(advanceRemaining)}</p>
                 </div>
                 <div className="rounded-lg border p-3">
                   <p className="text-xs text-muted-foreground">Makato ya mwezi</p>
@@ -1008,7 +1008,7 @@ export default function MePage() {
             <div className="flex items-center justify-between mb-1">
               <div className="flex items-center gap-2">
                 {hiddenCount > 0 ? (
-                  <EyeOff className="h-4 w-4 text-amber-500" />
+                  <EyeOff className="h-4 w-4 text-warning-foreground" />
                 ) : (
                   <Eye className="h-4 w-4 text-muted-foreground" />
                 )}
@@ -1052,7 +1052,7 @@ export default function MePage() {
                               />
                               <span className="text-sm">{sec.name}</span>
                               {hidden.sections.includes(sec.id) && (
-                                <EyeOff className="h-3 w-3 text-amber-500 ml-auto" />
+                                <EyeOff className="h-3 w-3 text-warning-foreground ml-auto" />
                               )}
                             </label>
                           ))}
@@ -1091,7 +1091,7 @@ export default function MePage() {
                           <p className="text-xs text-muted-foreground truncate">{emp.department ?? "—"}</p>
                         </div>
                         {hidden.employees.includes(emp.id) && (
-                          <EyeOff className="h-3 w-3 text-amber-500 shrink-0" />
+                          <EyeOff className="h-3 w-3 text-warning-foreground shrink-0" />
                         )}
                       </label>
                     ))}

@@ -179,7 +179,7 @@ export function AttendanceTable({ records, isLoading, date, isLocked = false }: 
               size="sm"
               onClick={() => handleBulkMark("present")}
               disabled={selected.size === 0}
-              className="text-green-700 border-green-200 hover:bg-green-50"
+              className="text-success-foreground border-success-foreground/25 hover:bg-success"
             >
               <CheckSquare className="h-4 w-4 mr-1" />
               Walikuwepo ({selected.size})
@@ -189,7 +189,7 @@ export function AttendanceTable({ records, isLoading, date, isLocked = false }: 
               size="sm"
               onClick={() => handleBulkMark("absent")}
               disabled={selected.size === 0}
-              className="text-red-700 border-red-200 hover:bg-red-50"
+              className="text-danger-foreground border-danger-foreground/25 hover:bg-danger"
             >
               Hawakuwepo
             </Button>
@@ -252,7 +252,7 @@ export function AttendanceTable({ records, isLoading, date, isLocked = false }: 
                   <TableRow
                     key={record.employee_id}
                     className={cn(
-                      selected.has(record.employee_id) && "bg-blue-50/50",
+                      selected.has(record.employee_id) && "bg-info/50",
                       isSaving && "opacity-60"
                     )}
                   >

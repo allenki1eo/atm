@@ -289,7 +289,7 @@ export async function POST(request: NextRequest) {
     }[]).map((row) =>
       sendSMS(
         row.phone,
-        `TrustTrack: ${row.employee_name} ameomba likizo ya siku ${days} (${start_date} - ${end_date}). Tafadhali pitia kwenye mfumo.`,
+        `AtWork: ${row.employee_name} ameomba likizo ya siku ${days} (${start_date} - ${end_date}). Tafadhali pitia kwenye mfumo.`,
         {
           sentBy: userId,
           source: "leave_supervisor_review",

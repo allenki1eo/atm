@@ -143,10 +143,10 @@ export async function PUT(
   if (row?.employee_phone) {
     const dates = `${formatDate(row.start_date)} - ${formatDate(row.end_date)}`;
     const msg = role === "supervisor" && status === "approved"
-      ? `TrustTrack: Ombi lako la likizo (${row.days} siku, ${dates}) limeidhinishwa na msimamizi na linasubiri HR.`
+      ? `AtWork: Ombi lako la likizo (${row.days} siku, ${dates}) limeidhinishwa na msimamizi na linasubiri HR.`
       : status === "approved"
-        ? `TrustTrack: Likizo yako (${row.days} siku, ${dates}) IMEIDHINISHWA na HR.${review_note ? ` ${review_note}` : ""}`
-        : `TrustTrack: Likizo yako (${dates}) IMEKATALIWA.${review_note ? ` Sababu: ${review_note}` : ""}`;
+        ? `AtWork: Likizo yako (${row.days} siku, ${dates}) IMEIDHINISHWA na HR.${review_note ? ` ${review_note}` : ""}`
+        : `AtWork: Likizo yako (${dates}) IMEKATALIWA.${review_note ? ` Sababu: ${review_note}` : ""}`;
     await sendSMS(row.employee_phone, msg, {
       sentBy: session.user.id ?? null,
       source: "leave_decision",

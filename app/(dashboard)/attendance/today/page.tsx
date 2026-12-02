@@ -155,9 +155,9 @@ export default function TodayAttendancePage() {
 
       {/* Instructions */}
       {!isAnyLocked && (
-        <div className="rounded-lg border border-blue-100 bg-blue-50 p-4">
-          <h3 className="text-sm font-medium text-blue-900 mb-1">Instructions</h3>
-          <ul className="text-xs text-blue-700 space-y-1 list-disc list-inside">
+        <div className="rounded-lg border border-info-foreground/15 bg-info p-4">
+          <h3 className="text-sm font-medium text-info-foreground mb-1">Instructions</h3>
+          <ul className="text-xs text-info-foreground space-y-1 list-disc list-inside">
             <li>Click P (present), A (absent), or L (late) buttons to mark attendance</li>
             <li>Enter check-in (Ingia) and check-out (Toka) times in East Africa Time. Times cannot be in the future, and check-out must be after check-in.</li>
             <li>If a work start time and grace period are set in Settings, a late check-in is marked Late unless you choose another status.</li>

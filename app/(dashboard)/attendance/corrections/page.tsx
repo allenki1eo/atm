@@ -155,7 +155,7 @@ export default function CorrectionsPage() {
             <Button
               size="sm"
               variant="outline"
-              className="h-8 text-green-700 border-green-300 hover:bg-green-50"
+              className="h-8 text-success-foreground border-success-foreground/35 hover:bg-success"
               onClick={() => {
                 setReviewNote("");
                 setReviewing({ id: c.id, action: "approved" });
@@ -167,7 +167,7 @@ export default function CorrectionsPage() {
             <Button
               size="sm"
               variant="outline"
-              className="h-8 text-red-700 border-red-300 hover:bg-red-50"
+              className="h-8 text-danger-foreground border-danger-foreground/35 hover:bg-danger"
               onClick={() => {
                 setReviewNote("");
                 setReviewing({ id: c.id, action: "denied" });

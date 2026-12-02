@@ -49,12 +49,12 @@ export async function GET(request: NextRequest) {
       console.error("[sso/callback] rejected", "no_user");
       return jsonError(
         403,
-        "No TrustTrack account matches this IMS user. An admin must create a local user with the same email before SSO can sign you in.",
+        "No AtWork account matches this IMS user. An admin must create a local user with the same email before SSO can sign you in.",
       );
     }
     if (lookup.status === "inactive") {
       console.error("[sso/callback] rejected", "inactive");
-      return jsonError(403, "This TrustTrack account is inactive.");
+      return jsonError(403, "This AtWork account is inactive.");
     }
 
     const response = NextResponse.redirect(new URL(postLoginPath(lookup.user.role), request.url), 302);
