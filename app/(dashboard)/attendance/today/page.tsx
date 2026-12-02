@@ -25,7 +25,7 @@ export default function TodayAttendancePage() {
   const { data: records, isLoading, refetch } = useTodayAttendance();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [selectedCompany, setSelectedCompany] = useState<string | null>(null);
-  const [masterRollOnly, setMasterRollOnly] = useState(true);
+  const [masterRollOnly, setMasterRollOnly] = useState(false);
   const { hidden } = useAttendanceVisibility();
 
   const handleRefresh = async () => {

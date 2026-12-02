@@ -71,7 +71,7 @@ export default function AttendanceHistoryPage() {
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [year, setYear] = useState(now.getFullYear());
   const [selectedEmployee, setSelectedEmployee] = useState<EmployeeSummary | null>(null);
-  const [masterRollOnly, setMasterRollOnly] = useState(true);
+  const [masterRollOnly, setMasterRollOnly] = useState(false);
 
   const { data: companies } = useQuery<Company[]>({
     queryKey: ["companies"],

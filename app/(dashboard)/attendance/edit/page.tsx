@@ -50,7 +50,7 @@ export default function AttendanceEditPage() {
   const [search, setSearch] = useState("");
   const [savingIds, setSavingIds] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [masterRollOnly, setMasterRollOnly] = useState(true);
+  const [masterRollOnly, setMasterRollOnly] = useState(false);
   const { data: workHours } = useWorkHoursSettings();
 
   const { data: records, isLoading } = useQuery<AttendanceRecord[]>({
