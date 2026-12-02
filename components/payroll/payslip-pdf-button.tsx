@@ -95,7 +95,7 @@ export function PayslipPdfButton({ payslipId, label = "Pakua PDF", variant = "ou
       if (!node) throw new Error("Element not ready");
 
       const [{ default: html2canvas }, jsPdfModule] = await Promise.all([
-        import("html2canvas"),
+        import("html2canvas-pro"),
         import("jspdf"),
       ]);
       const JsPDF = jsPdfModule.jsPDF ?? jsPdfModule.default;
@@ -156,7 +156,7 @@ export function PayslipPdfButton({ payslipId, label = "Pakua PDF", variant = "ou
         {label}
       </Button>
 
-      {/* Off-screen renderer for html2canvas */}
+      {/* Off-screen renderer for html2canvas-pro (supports oklch colours) */}
       {detail && (
         <div
           aria-hidden
