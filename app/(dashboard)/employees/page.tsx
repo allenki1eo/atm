@@ -1,25 +1,20 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { useAttendanceVisibility } from "@/hooks/use-attendance-visibility";
 import { useSession } from "next-auth/react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import Link from "next/link";
 import {
-  Plus, Search, Users, Pencil, Trash2, Upload, Download,
-  FileText, CheckCircle2, XCircle, Loader2, KeyRound,
-  ShieldCheck, ShieldOff, History, RotateCcw, UserCheck,
-  UserX, ArrowRightLeft, ExternalLink,
+  Plus, Search, Users, Pencil, Trash2, Upload, XCircle, Loader2, KeyRound, ShieldCheck, ShieldOff, History, RotateCcw, UserCheck, UserX, ExternalLink,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
   SheetDescription,
-  SheetFooter,
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
@@ -27,7 +22,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter,
   DialogHeader, DialogTitle,
@@ -36,205 +30,23 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import { toast } from "@/hooks/use-toast";
-import { formatCurrency, formatDate } from "@/lib/utils";
-
-interface Employee {
-  id: string;
-  name: string;
-  phone: string;
-  type: "casual" | "fulltime";
-  department: string;
-  supervisor_id: string;
-  company_id: string | null;
-  section_id: string | null;
-  daily_rate: number;
-  monthly_salary: number;
-  food_advance_amount: number;
-  overtime_rule: string;
-  active: number;
-  deduct_nssf: number;
-  deduct_cotwu: number;
-  deduct_fadhila: number;
-  heslb_amount: number;
-  wcf_amount: number;
-}
-
-interface Company {
-  id: string;
-  name: string;
-}
-
-interface Section {
-  id: string;
-  name: string;
-  company_id: string;
-}
-
-interface SupervisorUser {
-  id: string;
-  name: string;
-  role: string;
-  employee_id: string | null;
-}
-
-interface ImportResult {
-  row: number;
-  name: string;
-  phone: string;
-  status: "success" | "error";
-  error?: string;
-  smsSent?: boolean;
-}
-
-interface ImportSummary {
-  total: number;
-  succeeded: number;
-  failed: number;
-  smsSent: number;
-}
-
-interface EmployeeStatusEvent {
-  id: string;
-  action: "created" | "deactivated" | "rejoined";
-  from_active: number | null;
-  to_active: number;
-  note: string | null;
-  changed_by_name: string | null;
-  changed_at: string;
-}
-
-interface EmployeeTransfer {
-  id: string;
-  from_company_name: string | null;
-  from_section_name: string | null;
-  to_company_name: string | null;
-  to_section_name: string | null;
-  changed_by_name: string | null;
-  changed_at: string;
-  note: string | null;
-}
-
-interface EmployeeHistoryResponse {
-  status_events: EmployeeStatusEvent[];
-  transfers: EmployeeTransfer[];
-}
-
-const nanToZero = (v: unknown) => (typeof v === "number" && isNaN(v) ? 0 : v);
-
-const employeeSchema = z
-  .object({
-    name: z.string().min(2, "Name required"),
-    phone: z.string().min(7, "Valid phone required"),
-    type: z.enum(["casual", "fulltime"]),
-    department: z.string().optional(),
-    supervisor_id: z.string().optional(),
-    company_id: z.string().optional(),
-    section_id: z.string().optional(),
-    daily_rate: z.preprocess(nanToZero, z.number().min(0).optional()),
-    monthly_salary: z.preprocess(nanToZero, z.number().min(0).optional()),
-    food_advance_amount: z.preprocess(nanToZero, z.number().optional()),
-    overtime_rule: z.enum(["all_days", "holidays_only", "none"]).optional(),
-    deduct_nssf: z.boolean().optional(),
-    deduct_cotwu: z.boolean().optional(),
-    deduct_fadhila: z.boolean().optional(),
-    heslb_amount: z.preprocess(nanToZero, z.number().min(0).optional()),
-    wcf_amount: z.preprocess(nanToZero, z.number().min(0).optional()),
-  })
-  .superRefine((data, ctx) => {
-    if (data.type === "casual" && !(data.daily_rate && data.daily_rate > 0)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["daily_rate"],
-        message: "Weka kiwango cha siku (TZS)",
-      });
-    }
-    if (data.type === "fulltime" && !(data.monthly_salary && data.monthly_salary > 0)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["monthly_salary"],
-        message: "Weka mshahara wa mwezi (TZS)",
-      });
-    }
-  });
-
-type EmployeeForm = {
-  name: string;
-  phone: string;
-  type: "casual" | "fulltime";
-  department?: string;
-  supervisor_id?: string;
-  company_id?: string;
-  section_id?: string;
-  daily_rate?: number;
-  monthly_salary?: number;
-  food_advance_amount?: number;
-  overtime_rule?: "all_days" | "holidays_only" | "none";
-  deduct_nssf?: boolean;
-  deduct_cotwu?: boolean;
-  deduct_fadhila?: boolean;
-  heslb_amount?: number;
-  wcf_amount?: number;
-};
-
-async function downloadTemplate() {
-  const res = await fetch("/api/employees/import/template");
-  if (!res.ok) return;
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "atwork_employees_template.csv";
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-function parseCSVPreview(text: string): Record<string, string>[] {
-  const lines = text.split(/\r?\n/).filter((l) => l.trim());
-  if (lines.length < 2) return [];
-  const headers = lines[0].split(",").map((h) => h.trim().toLowerCase());
-  return lines.slice(1).map((line) => {
-    const values = line.split(",").map((v) => v.trim());
-    const record: Record<string, string> = {};
-    headers.forEach((h, i) => { record[h] = values[i] ?? ""; });
-    return record;
-  });
-}
-
-function employeeToPayload(emp: Employee, active = emp.active) {
-  return {
-    id: emp.id,
-    name: emp.name,
-    phone: emp.phone,
-    type: emp.type,
-    department: emp.department ?? "",
-    supervisor_id: emp.supervisor_id ?? "",
-    company_id: emp.company_id ?? "",
-    section_id: emp.section_id ?? "",
-    daily_rate: emp.daily_rate ?? 0,
-    monthly_salary: emp.monthly_salary ?? 0,
-    food_advance_amount: emp.food_advance_amount ?? 0,
-    overtime_rule: emp.overtime_rule ?? "none",
-    active,
-    deduct_nssf: !!emp.deduct_nssf,
-    deduct_cotwu: !!emp.deduct_cotwu,
-    deduct_fadhila: !!emp.deduct_fadhila,
-    heslb_amount: emp.heslb_amount ?? 0,
-    wcf_amount: emp.wcf_amount ?? 0,
-  };
-}
-
-function statusLabel(action: EmployeeStatusEvent["action"]) {
-  if (action === "created") return "Ameongezwa";
-  if (action === "rejoined") return "Amerejoin";
-  return "Amewekwa inactive";
-}
-
-function locationLabel(company?: string | null, section?: string | null) {
-  if (company && section) return `${company} / ${section}`;
-  if (company) return company;
-  if (section) return section;
-  return "Hakuna kampuni/sehemu";
-}
+import {
+  employeeSchema,
+  employeeToPayload,
+  type Company,
+  type Employee,
+  type EmployeeForm,
+  type EmployeeHistoryResponse,
+  type Section,
+  type SupervisorUser,
+} from "@/components/employees/employee-utils";
+import { EmployeeFormSheet } from "@/components/employees/employee-form-sheet";
+import { EmployeeHistoryList } from "@/components/employees/employee-history-list";
+import { ImportEmployeesDialog } from "@/components/employees/import-employees-dialog";
+import { EmployeeActionsMenu, type EmployeeAction } from "@/components/employees/employee-actions";
+import { EmployeeDetailEmpty, EmployeeDetailPanel } from "@/components/employees/employee-detail-panel";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { cn, formatCurrency } from "@/lib/utils";
 
 export default function EmployeesPage() {
   const { data: session } = useSession();
@@ -263,12 +75,6 @@ export default function EmployeesPage() {
 
   // CSV import state
   const [importOpen, setImportOpen] = useState(false);
-  const [csvPreview, setCsvPreview] = useState<Record<string, string>[]>([]);
-  const [csvFile, setCsvFile] = useState<File | null>(null);
-  const [importResults, setImportResults] = useState<ImportResult[] | null>(null);
-  const [importSummary, setImportSummary] = useState<ImportSummary | null>(null);
-  const [importing, setImporting] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const role = (session?.user as { role?: string })?.role;
   const isAdmin = role === "admin";
@@ -330,19 +136,11 @@ export default function EmployeesPage() {
     enabled: canManage,
   });
 
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    watch,
-    reset,
-    formState: { errors },
-  } = useForm<EmployeeForm>({
+  const form = useForm<EmployeeForm>({
     resolver: zodResolver(employeeSchema) as unknown as Resolver<EmployeeForm>,
     defaultValues: { type: "casual", overtime_rule: "none" },
   });
-
-  const type = watch("type");
+  const { reset } = form;
 
   const createMutation = useMutation({
     mutationFn: async (data: EmployeeForm) => {
@@ -555,61 +353,68 @@ export default function EmployeesPage() {
     createMutation.mutate(payload);
   };
 
-  // CSV import handlers
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setCsvFile(file);
-    setImportResults(null);
-    setImportSummary(null);
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const text = ev.target?.result as string;
-      setCsvPreview(parseCSVPreview(text));
-    };
-    reader.readAsText(file);
-  };
-
-  const handleImport = async () => {
-    if (!csvFile) return;
-    setImporting(true);
-    setImportResults(null);
-    setImportSummary(null);
-    const formData = new FormData();
-    formData.append("file", csvFile);
-    try {
-      const res = await fetch("/api/employees/import", { method: "POST", body: formData });
-      const data = await res.json();
-      if (!res.ok) {
-        toast({ title: "Import failed", description: data.error, variant: "destructive" });
-        return;
-      }
-      setImportResults(data.results);
-      setImportSummary(data.summary);
-      queryClient.invalidateQueries({ queryKey: ["employees"] });
-      toast({
-        title: `Import done: ${data.summary.succeeded}/${data.summary.total} succeeded`,
-        description: data.summary.smsSent > 0
-          ? `SMS imetumwa kwa wafanyakazi ${data.summary.smsSent}`
-          : "SMS hazikutumwa — angalia muunganiko wa Swala SMS",
-      });
-    } catch {
-      toast({ title: "Network error", variant: "destructive" });
-    } finally {
-      setImporting(false);
-    }
-  };
-
-  const resetImport = () => {
-    setCsvFile(null);
-    setCsvPreview([]);
-    setImportResults(null);
-    setImportSummary(null);
-    if (fileInputRef.current) fileInputRef.current.value = "";
-  };
-
   const supervisorName = (id: string) =>
     supervisors.find((s) => s.id === id)?.name ?? "—";
+
+  // ── split view selection ────────────────────────────────────────────────
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedEmployee = (employees ?? []).find((e) => e.id === selectedId) ?? null;
+  const selectEmployee = (emp: Employee) => setSelectedId(emp.id);
+
+  const openPinDialog = async (emp: Employee) => {
+    setPinResetTarget(emp); setPinResetResult(null); setPinResetSendSms(true);
+    setPinCurrentData(null); setPinCurrentLoading(true);
+    try {
+      const r = await fetch(`/api/employees/${emp.id}/reset-pin`);
+      const d = await r.json() as { pin?: string | null };
+      setPinCurrentData({ pin: d.pin ?? null });
+    } catch { setPinCurrentData({ pin: null }); }
+    finally { setPinCurrentLoading(false); }
+  };
+
+  /** Same actions (and permissions) as the old icon buttons, as one list. */
+  const actionsFor = (emp: Employee): EmployeeAction[] => {
+    const list: EmployeeAction[] = [
+      { id: "history", label: "Historia", icon: History, onSelect: () => setHistoryTarget(emp) },
+    ];
+    if (emp.active === 0) {
+      list.push({
+        id: "rejoin", label: "Rejoin", icon: RotateCcw, tone: "success",
+        disabled: rejoinMutation.isPending, onSelect: () => rejoinMutation.mutate(emp),
+      });
+      return list;
+    }
+    list.push({ id: "edit", label: "Hariri", icon: Pencil, onSelect: () => openEdit(emp) });
+    if (isAdmin && roleByEmployeeId.get(emp.id) === "employee") {
+      list.push({ id: "promote", label: "Pandisha kuwa supervisor", icon: ShieldCheck, tone: "success", onSelect: () => setRoleTarget({ emp, action: "promote" }) });
+    }
+    if (isAdmin && roleByEmployeeId.get(emp.id) === "supervisor") {
+      list.push({ id: "demote", label: "Rudisha kuwa mfanyakazi", icon: ShieldOff, tone: "warning", onSelect: () => setRoleTarget({ emp, action: "demote" }) });
+    }
+    list.push({ id: "password", label: "Badilisha Nywila", icon: KeyRound, separated: true, onSelect: () => { setResetTarget(emp); setResetPassword(""); setShowResetPw(false); } });
+    if (isAdmin) {
+      list.push({ id: "pin", label: "Ona / Weka upya PIN", icon: KeyRound, onSelect: () => { void openPinDialog(emp); } });
+    }
+    list.push({ id: "deactivate", label: "Weka inactive", icon: Trash2, tone: "destructive", separated: true, onSelect: () => setDeleteTarget(emp) });
+    if (isAdmin) {
+      list.push({ id: "perm-delete", label: "Futa kabisa", icon: XCircle, tone: "destructive", onSelect: () => { setPermDeleteTarget(emp); setPermDeleteConfirm(""); } });
+    }
+    return list;
+  };
+
+  const detailPanel = (emp: Employee) => (
+    <EmployeeDetailPanel
+      employee={emp}
+      canManage={canManage}
+      supervisorName={emp.supervisor_id ? supervisorName(emp.supervisor_id) : "—"}
+      companyName={companies?.find((c) => c.id === emp.company_id)?.name}
+      sectionName={sections?.find((s) => s.id === emp.section_id)?.name}
+      actions={canManage ? actionsFor(emp) : []}
+      onEdit={() => openEdit(emp)}
+      onShowHistory={canManage ? () => setHistoryTarget(emp) : undefined}
+    />
+  );
 
   return (
     <div className="space-y-6">
@@ -623,7 +428,7 @@ export default function EmployeesPage() {
         </div>
         <div className="flex gap-2 flex-wrap">
           {isAdmin && (
-            <Button variant="outline" onClick={() => { resetImport(); setImportOpen(true); }}>
+            <Button variant="outline" onClick={() => setImportOpen(true)}>
               <Upload className="h-4 w-4 mr-2" />
               Ingiza CSV
             </Button>
@@ -708,423 +513,130 @@ export default function EmployeesPage() {
         </div>
       )}
 
-      {/* Table */}
-      <Card className="overflow-hidden">
-        <div className="overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Jina</TableHead>
-              <TableHead>Aina</TableHead>
-              <TableHead className="hidden sm:table-cell">Idara</TableHead>
-              <TableHead className="hidden md:table-cell">Simu</TableHead>
-              <TableHead className="hidden lg:table-cell">Msimamizi</TableHead>
-              <TableHead className="hidden sm:table-cell">Kiwango</TableHead>
-              {canManage && <TableHead className="w-16"></TableHead>}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
+      {/* Split view: list + detail panel (detail opens as a sheet below lg) */}
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)]">
+        <Card className="overflow-hidden">
+          <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
               <TableRow>
-                <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
-                  Inapakia...
-                </TableCell>
+                <TableHead>Jina</TableHead>
+                <TableHead>Aina</TableHead>
+                <TableHead className="hidden sm:table-cell">Idara</TableHead>
+                <TableHead className="hidden 2xl:table-cell">Simu</TableHead>
+                <TableHead className="hidden 2xl:table-cell">Msimamizi</TableHead>
+                <TableHead className="hidden sm:table-cell lg:hidden xl:table-cell">Kiwango</TableHead>
+                {canManage && <TableHead className="w-10"></TableHead>}
               </TableRow>
-            ) : filtered.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
-                  Hakuna wafanyakazi
-                </TableCell>
-              </TableRow>
-            ) : (
-              filtered.map((emp) => (
-                <TableRow key={emp.id} className={emp.active === 0 ? "bg-muted/30 opacity-75" : undefined}>
-                  <TableCell>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <p className="font-medium leading-tight">{emp.name}</p>
-                        {emp.active === 0 ? (
-                          <Badge variant="outline" className="text-xs text-warning-foreground border-warning-foreground/35">
-                            <UserX className="h-3 w-3 mr-1" />
-                            Inactive
-                          </Badge>
-                        ) : (
-                          <Badge variant="outline" className="text-xs text-success-foreground border-success-foreground/35">
-                            <UserCheck className="h-3 w-3 mr-1" />
-                            Active
-                          </Badge>
-                        )}
-                      </div>
-                      <p className="text-xs text-muted-foreground sm:hidden">
-                        {emp.type === "casual"
-                          ? `${formatCurrency(emp.daily_rate)}/siku`
-                          : `${formatCurrency(emp.monthly_salary)}/mwezi`}
-                      </p>
-                    </div>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                    Inapakia...
                   </TableCell>
-                  <TableCell>
-                    <Badge variant={emp.type === "casual" ? "info" : "success"} className="capitalize">
-                      {emp.type === "casual" ? "Mkataba" : "Kudumu"}
-                    </Badge>
+                </TableRow>
+              ) : filtered.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                    Hakuna wafanyakazi
                   </TableCell>
-                  <TableCell className="hidden sm:table-cell text-muted-foreground">
-                    {emp.department ?? "—"}
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell text-muted-foreground text-xs">
-                    {emp.phone}
-                  </TableCell>
-                  <TableCell className="hidden lg:table-cell text-muted-foreground text-xs">
-                    {emp.supervisor_id ? supervisorName(emp.supervisor_id) : "—"}
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell text-sm">
-                    {emp.type === "casual"
-                      ? `${formatCurrency(emp.daily_rate)}/siku`
-                      : `${formatCurrency(emp.monthly_salary)}/mwezi`}
-                  </TableCell>
-                  {canManage && (
+                </TableRow>
+              ) : (
+                filtered.map((emp) => (
+                  <TableRow
+                    key={emp.id}
+                    data-state={selectedEmployee?.id === emp.id ? "selected" : undefined}
+                    className={cn("cursor-pointer", emp.active === 0 && "bg-muted/30 opacity-75")}
+                    onClick={(e) => {
+                      if ((e.target as HTMLElement).closest("button,a,[role=menuitem]")) return;
+                      selectEmployee(emp);
+                    }}
+                  >
                     <TableCell>
-                      <div className="flex gap-1">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          title="Historia"
-                          onClick={() => setHistoryTarget(emp)}
-                        >
-                          <History className="h-4 w-4" />
-                        </Button>
-                        {emp.active === 0 ? (
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            title="Rejoin"
-                            className="text-success-foreground hover:text-success-foreground"
-                            disabled={rejoinMutation.isPending}
-                            onClick={() => rejoinMutation.mutate(emp)}
-                          >
-                            <RotateCcw className="h-4 w-4" />
-                          </Button>
-                        ) : (
-                          <>
-                            <Button variant="ghost" size="icon" onClick={() => openEdit(emp)} title="Hariri">
-                              <Pencil className="h-4 w-4" />
-                            </Button>
-                            {isAdmin && roleByEmployeeId.get(emp.id) === "employee" && (
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                title="Pandisha kuwa supervisor"
-                                className="text-success-foreground hover:text-success-foreground"
-                                onClick={() => setRoleTarget({ emp, action: "promote" })}
-                              >
-                                <ShieldCheck className="h-4 w-4" />
-                              </Button>
-                            )}
-                            {isAdmin && roleByEmployeeId.get(emp.id) === "supervisor" && (
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                title="Rudisha kuwa mfanyakazi"
-                                className="text-warning-foreground hover:text-warning-foreground"
-                                onClick={() => setRoleTarget({ emp, action: "demote" })}
-                              >
-                                <ShieldOff className="h-4 w-4" />
-                              </Button>
-                            )}
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              title="Badilisha Nywila"
-                              onClick={() => { setResetTarget(emp); setResetPassword(""); setShowResetPw(false); }}
-                            >
-                              <KeyRound className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="text-destructive hover:text-destructive"
-                              onClick={() => setDeleteTarget(emp)}
-                              title="Weka inactive"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                            {isAdmin && (
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="text-violet-600 hover:text-violet-700"
-                                onClick={async () => {
-                                  setPinResetTarget(emp); setPinResetResult(null); setPinResetSendSms(true);
-                                  setPinCurrentData(null); setPinCurrentLoading(true);
-                                  try {
-                                    const r = await fetch(`/api/employees/${emp.id}/reset-pin`);
-                                    const d = await r.json() as { pin?: string | null };
-                                    setPinCurrentData({ pin: d.pin ?? null });
-                                  } catch { setPinCurrentData({ pin: null }); }
-                                  finally { setPinCurrentLoading(false); }
-                                }}
-                                title="Ona / Weka upya PIN"
-                              >
-                                <KeyRound className="h-4 w-4" />
-                              </Button>
-                            )}
-                            {isAdmin && (
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="text-destructive hover:text-destructive"
-                                onClick={() => { setPermDeleteTarget(emp); setPermDeleteConfirm(""); }}
-                                title="Futa kabisa"
-                              >
-                                <XCircle className="h-4 w-4" />
-                              </Button>
-                            )}
-                          </>
-                        )}
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <p className="font-medium leading-tight">{emp.name}</p>
+                          {emp.active === 0 ? (
+                            <Badge variant="outline" className="text-xs text-warning-foreground border-warning-foreground/35">
+                              <UserX className="h-3 w-3 mr-1" />
+                              Inactive
+                            </Badge>
+                          ) : (
+                            <Badge variant="outline" className="text-xs text-success-foreground border-success-foreground/35">
+                              <UserCheck className="h-3 w-3 mr-1" />
+                              Active
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="text-xs text-muted-foreground sm:hidden">
+                          {emp.type === "casual"
+                            ? `${formatCurrency(emp.daily_rate)}/siku`
+                            : `${formatCurrency(emp.monthly_salary)}/mwezi`}
+                        </p>
                       </div>
                     </TableCell>
-                  )}
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-        </div>
-      </Card>
+                    <TableCell>
+                      <Badge variant={emp.type === "casual" ? "info" : "success"} className="capitalize">
+                        {emp.type === "casual" ? "Mkataba" : "Kudumu"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="hidden sm:table-cell text-muted-foreground">
+                      {emp.department ?? "—"}
+                    </TableCell>
+                    <TableCell className="hidden 2xl:table-cell text-muted-foreground text-xs">
+                      {emp.phone}
+                    </TableCell>
+                    <TableCell className="hidden 2xl:table-cell text-muted-foreground text-xs">
+                      {emp.supervisor_id ? supervisorName(emp.supervisor_id) : "—"}
+                    </TableCell>
+                    <TableCell className="hidden sm:table-cell lg:hidden xl:table-cell text-sm">
+                      {emp.type === "casual"
+                        ? `${formatCurrency(emp.daily_rate)}/siku`
+                        : `${formatCurrency(emp.monthly_salary)}/mwezi`}
+                    </TableCell>
+                    {canManage && (
+                      <TableCell>
+                        <EmployeeActionsMenu title={emp.name} actions={actionsFor(emp)} />
+                      </TableCell>
+                    )}
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+          </div>
+        </Card>
 
-      {/* Create/Edit form: a side sheet, roomy enough for the long form */}
-      <Sheet open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) setEditingEmployee(null); }}>
-        <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-lg">
-          <SheetHeader className="border-b">
-            <SheetTitle>{editingEmployee ? "Hariri Mfanyakazi" : "Ongeza Mfanyakazi Mpya"}</SheetTitle>
-            <SheetDescription>
-              {editingEmployee
-                ? "Sasisha taarifa za mfanyakazi"
-                : "Akaunti ya kuingia itaundwa na PIN itatumwa kwa SMS"}
-            </SheetDescription>
+        {/* Detail column (lg+) */}
+        <aside className="sticky top-[calc(var(--header-height)+1rem)] hidden max-h-[calc(100svh-var(--header-height)-2rem)] overflow-y-auto rounded-xl border bg-card shadow-sm lg:block">
+          {selectedEmployee ? detailPanel(selectedEmployee) : <EmployeeDetailEmpty />}
+        </aside>
+      </div>
+
+      {/* Detail as a sheet on smaller screens */}
+      <Sheet open={!isDesktop && !!selectedEmployee} onOpenChange={(open) => { if (!open) setSelectedId(null); }}>
+        <SheetContent side="right" className="w-full gap-0 overflow-y-auto p-0 sm:max-w-md [&_[data-detail-header]]:pr-12">
+          <SheetHeader className="sr-only">
+            <SheetTitle>{selectedEmployee?.name ?? "Mfanyakazi"}</SheetTitle>
+            <SheetDescription>Taarifa za mfanyakazi</SheetDescription>
           </SheetHeader>
-
-          <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
-            <div className="flex-1 space-y-4 overflow-y-auto p-4">
-            <div className="space-y-2">
-              <Label>Jina Kamili</Label>
-              <Input placeholder="Juma Salim" {...register("name")} />
-              {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
-            </div>
-
-            <div className="space-y-2">
-              <Label>Nambari ya Simu</Label>
-              <Input placeholder="+255712345678" {...register("phone")} />
-              {errors.phone && <p className="text-xs text-destructive">{errors.phone.message}</p>}
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-2">
-                <Label>Aina ya Mfanyakazi</Label>
-                <Select
-                  value={type}
-                  onValueChange={(v) => setValue("type", v as "casual" | "fulltime")}
-                >
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="casual">Mkataba (Casual)</SelectItem>
-                    <SelectItem value="fulltime">Kudumu (Full-time)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label>Idara</Label>
-                <Input placeholder="Uendeshaji" {...register("department")} />
-              </div>
-            </div>
-
-            {/* Supervisor assignment */}
-            <div className="space-y-2">
-              <Label>Msimamizi</Label>
-              <Select
-                value={watch("supervisor_id") ?? ""}
-                onValueChange={(v) => setValue("supervisor_id", v === "none" ? "" : v)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Chagua msimamizi..." />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">— Hakuna msimamizi —</SelectItem>
-                  {supervisors.map((s) => (
-                    <SelectItem key={s.id} value={s.id}>
-                      {s.name} ({s.role})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Company assignment */}
-            <div className="space-y-2">
-              <Label>Kampuni</Label>
-              <Select
-                value={watch("company_id") ?? ""}
-                onValueChange={(v) => {
-                  const next = v === "none" ? "" : v;
-                  setValue("company_id", next);
-                  // Clear section when company changes
-                  setValue("section_id", "");
-                }}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Chagua kampuni..." />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">— Hakuna kampuni —</SelectItem>
-                  {(companies ?? []).map((c) => (
-                    <SelectItem key={c.id} value={c.id}>
-                      {c.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Section assignment (filtered by selected company) */}
-            <div className="space-y-2">
-              <Label>Sehemu</Label>
-              <Select
-                value={watch("section_id") ?? ""}
-                onValueChange={(v) => setValue("section_id", v === "none" ? "" : v)}
-                disabled={!watch("company_id")}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder={watch("company_id") ? "Chagua sehemu..." : "Chagua kampuni kwanza"} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">— Hakuna sehemu —</SelectItem>
-                  {(sections ?? [])
-                    .filter((s) => s.company_id === watch("company_id"))
-                    .map((s) => (
-                      <SelectItem key={s.id} value={s.id}>
-                        {s.name}
-                      </SelectItem>
-                    ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {type === "casual" ? (
-              <div className="space-y-2">
-                <Label>Kiwango cha Siku (TZS)</Label>
-                <Input
-                  type="number"
-                  step="1"
-                  placeholder="15000"
-                  {...register("daily_rate", { valueAsNumber: true })}
-                />
-                {errors.daily_rate && (
-                  <p className="text-xs text-destructive">{errors.daily_rate.message}</p>
-                )}
-              </div>
-            ) : (
-              <div className="space-y-2">
-                <Label>Mshahara wa Mwezi (TZS)</Label>
-                <Input
-                  type="number"
-                  step="1"
-                  placeholder="800000"
-                  {...register("monthly_salary", { valueAsNumber: true })}
-                />
-                {errors.monthly_salary && (
-                  <p className="text-xs text-destructive">{errors.monthly_salary.message}</p>
-                )}
-              </div>
-            )}
-
-            <div className="space-y-2">
-              <Label>Sheria ya Overtime</Label>
-              <Select
-                value={watch("overtime_rule") ?? "none"}
-                onValueChange={(v) =>
-                  setValue("overtime_rule", v as "all_days" | "holidays_only" | "none")
-                }
-              >
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">Hakuna Overtime</SelectItem>
-                  <SelectItem value="all_days">Siku Zote</SelectItem>
-                  <SelectItem value="holidays_only">Likizo tu</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Deductions section */}
-            <div className="space-y-2 rounded-lg border p-3 bg-muted/30">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Makato ya Mishahara</p>
-              <div className="space-y-1">
-                <Label className="text-xs">Food advance ya mwezi</Label>
-                <Select
-                  value={String(watch("food_advance_amount") ?? 0)}
-                  onValueChange={(v) => setValue("food_advance_amount", Number(v))}
-                >
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="0">Hakuna</SelectItem>
-                    <SelectItem value="20000">TZS 20,000</SelectItem>
-                    <SelectItem value="25000">TZS 25,000</SelectItem>
-                    <SelectItem value="30000">TZS 30,000</SelectItem>
-                    <SelectItem value="35000">TZS 35,000</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <label className="flex items-center gap-2 text-sm cursor-pointer">
-                  <input type="checkbox" {...register("deduct_nssf")} className="accent-primary" />
-                  <span>NSSF (10% ya mshahara)</span>
-                </label>
-                <label className="flex items-center gap-2 text-sm cursor-pointer">
-                  <input type="checkbox" {...register("deduct_cotwu")} className="accent-primary" />
-                  <span>COTWU (kiwango cha kampuni)</span>
-                </label>
-                <label className="flex items-center gap-2 text-sm cursor-pointer">
-                  <input type="checkbox" {...register("deduct_fadhila")} className="accent-primary" />
-                  <span>Fadhila (TZS 10,000/mwezi)</span>
-                </label>
-              </div>
-              <div className="grid grid-cols-2 gap-2 mt-1">
-                <div className="space-y-1">
-                  <Label className="text-xs">HESLB (TZS/mwezi)</Label>
-                  <Input
-                    type="number"
-                    step="1"
-                    min="0"
-                    placeholder="0"
-                    {...register("heslb_amount", { valueAsNumber: true })}
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-xs">WCF (TZS/mwezi)</Label>
-                  <Input
-                    type="number"
-                    step="1"
-                    min="0"
-                    placeholder="0"
-                    {...register("wcf_amount", { valueAsNumber: true })}
-                  />
-                </div>
-              </div>
-            </div>
-
-            </div>
-            <SheetFooter className="border-t sm:flex-row sm:justify-end">
-              <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
-                Ghairi
-              </Button>
-              <Button type="submit" disabled={createMutation.isPending}>
-                {createMutation.isPending ? (
-                  <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Inahifadhi...</>
-                ) : editingEmployee ? "Hifadhi Mabadiliko" : "Ongeza Mfanyakazi"}
-              </Button>
-            </SheetFooter>
-          </form>
+          {selectedEmployee && detailPanel(selectedEmployee)}
         </SheetContent>
       </Sheet>
+
+      {/* Create/Edit form */}
+      <EmployeeFormSheet
+        open={dialogOpen}
+        onOpenChange={(open) => { setDialogOpen(open); if (!open) setEditingEmployee(null); }}
+        editingEmployee={editingEmployee}
+        form={form}
+        onSubmit={onSubmit}
+        isPending={createMutation.isPending}
+        supervisors={supervisors}
+        companies={companies}
+        sections={sections}
+      />
 
       {/* Delete confirmation dialog */}
       <Dialog open={!!deleteTarget} onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}>
@@ -1308,95 +820,7 @@ export default function EmployeesPage() {
           </SheetHeader>
           <div className="flex-1 overflow-y-auto p-4">
 
-          {historyLoading ? (
-            <div className="py-8 text-center text-muted-foreground">
-              <Loader2 className="h-5 w-5 animate-spin mx-auto mb-2" />
-              Inapakia historia...
-            </div>
-          ) : (
-            <div className="grid gap-5 md:grid-cols-2">
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <UserCheck className="h-4 w-4 text-muted-foreground" />
-                  <h3 className="text-sm font-semibold">Status</h3>
-                </div>
-                {(employeeHistory?.status_events?.length ?? 0) === 0 ? (
-                  <p className="rounded-md border p-3 text-sm text-muted-foreground">
-                    Hakuna status history bado.
-                  </p>
-                ) : (
-                  <div className="space-y-2">
-                    {employeeHistory?.status_events.map((event) => (
-                      <div key={event.id} className="rounded-md border p-3">
-                        <div className="flex items-start justify-between gap-2">
-                          <Badge
-                            variant={
-                              event.action === "deactivated"
-                                ? "warning"
-                                : event.action === "rejoined"
-                                  ? "success"
-                                  : "secondary"
-                            }
-                          >
-                            {statusLabel(event.action)}
-                          </Badge>
-                          <span className="text-xs text-muted-foreground">
-                            {formatDate(event.changed_at)}
-                          </span>
-                        </div>
-                        <p className="mt-2 text-sm">{event.note ?? "Status changed"}</p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          Na: {event.changed_by_name ?? "System"}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <ArrowRightLeft className="h-4 w-4 text-muted-foreground" />
-                  <h3 className="text-sm font-semibold">Transfers</h3>
-                </div>
-                {(employeeHistory?.transfers?.length ?? 0) === 0 ? (
-                  <p className="rounded-md border p-3 text-sm text-muted-foreground">
-                    Hakuna transfer history bado.
-                  </p>
-                ) : (
-                  <div className="space-y-2">
-                    {employeeHistory?.transfers.map((transfer) => (
-                      <div key={transfer.id} className="rounded-md border p-3">
-                        <div className="flex items-start justify-between gap-2">
-                          <Badge variant="info">Transfer</Badge>
-                          <span className="text-xs text-muted-foreground">
-                            {formatDate(transfer.changed_at)}
-                          </span>
-                        </div>
-                        <div className="mt-3 grid gap-2 text-sm">
-                          <div>
-                            <p className="text-xs text-muted-foreground">Kutoka</p>
-                            <p className="font-medium">
-                              {locationLabel(transfer.from_company_name, transfer.from_section_name)}
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-xs text-muted-foreground">Kwenda</p>
-                            <p className="font-medium">
-                              {locationLabel(transfer.to_company_name, transfer.to_section_name)}
-                            </p>
-                          </div>
-                        </div>
-                        <p className="mt-2 text-xs text-muted-foreground">
-                          Na: {transfer.changed_by_name ?? "System"}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
+          <EmployeeHistoryList history={employeeHistory} loading={historyLoading} />
           </div>
         </SheetContent>
       </Sheet>
@@ -1531,158 +955,7 @@ export default function EmployeesPage() {
         </DialogContent>
       </Dialog>
 
-      {/* CSV Import Dialog */}
-      <Dialog open={importOpen} onOpenChange={(open) => { setImportOpen(open); if (!open) resetImport(); }}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Upload className="h-5 w-5" />
-              Ingiza Wafanyakazi kwa CSV
-            </DialogTitle>
-            <DialogDescription>
-              Pakia faili ya CSV. Kila mfanyakazi atapewa PIN ya siri kupitia SMS.
-            </DialogDescription>
-          </DialogHeader>
-
-          {importResults ? (
-            <div className="space-y-4">
-              {importSummary && (
-                <div className="grid grid-cols-3 gap-3">
-                  <Card><CardContent className="p-3 text-center">
-                    <p className="text-2xl font-bold text-success-foreground">{importSummary.succeeded}</p>
-                    <p className="text-xs text-muted-foreground">Wamefanikiwa</p>
-                  </CardContent></Card>
-                  <Card><CardContent className="p-3 text-center">
-                    <p className="text-2xl font-bold text-danger-foreground">{importSummary.failed}</p>
-                    <p className="text-xs text-muted-foreground">Wameshindwa</p>
-                  </CardContent></Card>
-                  <Card><CardContent className="p-3 text-center">
-                    <p className="text-2xl font-bold text-info-foreground">{importSummary.smsSent}</p>
-                    <p className="text-xs text-muted-foreground">SMS Zimetumwa</p>
-                  </CardContent></Card>
-                </div>
-              )}
-              <div className="max-h-64 overflow-y-auto rounded-lg border">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-12">Row</TableHead>
-                      <TableHead>Jina</TableHead>
-                      <TableHead>Simu</TableHead>
-                      <TableHead>Hali</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {importResults.map((r) => (
-                      <TableRow key={r.row}>
-                        <TableCell className="text-muted-foreground text-xs">{r.row}</TableCell>
-                        <TableCell className="font-medium">{r.name}</TableCell>
-                        <TableCell className="text-muted-foreground text-xs">{r.phone}</TableCell>
-                        <TableCell>
-                          {r.status === "success" ? (
-                            <div className="flex items-center gap-1 text-success-foreground">
-                              <CheckCircle2 className="h-4 w-4" />
-                              <span className="text-xs">{r.smsSent ? "OK + SMS" : "OK (SMS pending)"}</span>
-                            </div>
-                          ) : (
-                            <div className="flex items-center gap-1 text-danger-foreground">
-                              <XCircle className="h-4 w-4" />
-                              <span className="text-xs">{r.error}</span>
-                            </div>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-              <DialogFooter>
-                <Button variant="outline" onClick={resetImport}>Ingiza Zaidi</Button>
-                <Button onClick={() => setImportOpen(false)}>Maliza</Button>
-              </DialogFooter>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              <Card className="border-dashed">
-                <CardContent className="p-4 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <FileText className="h-8 w-8 text-muted-foreground" />
-                    <div>
-                      <p className="text-sm font-medium">Pakua kiolezo cha CSV</p>
-                      <p className="text-xs text-muted-foreground">
-                        Safu: name, phone, type, department, daily_rate, monthly_salary, food_advance_amount, overtime_rule
-                      </p>
-                    </div>
-                  </div>
-                  <Button variant="outline" size="sm" onClick={downloadTemplate}>
-                    <Download className="h-4 w-4 mr-2" />Kiolezo
-                  </Button>
-                </CardContent>
-              </Card>
-              <div className="space-y-2">
-                <Label>Chagua Faili ya CSV</Label>
-                <Input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".csv,text/csv"
-                  onChange={handleFileChange}
-                  className="cursor-pointer"
-                />
-              </div>
-              {csvPreview.length > 0 && (
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <p className="text-sm font-medium">Hakiki ({csvPreview.length} safu)</p>
-                    <Badge variant="secondary">{csvPreview.length} wafanyakazi</Badge>
-                  </div>
-                  <div className="max-h-56 overflow-y-auto rounded-lg border">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Jina</TableHead>
-                          <TableHead>Simu</TableHead>
-                          <TableHead>Aina</TableHead>
-                          <TableHead>Kiwango</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {csvPreview.map((row, i) => (
-                          <TableRow key={i}>
-                            <TableCell className="font-medium">{row.name || "—"}</TableCell>
-                            <TableCell className="text-xs text-muted-foreground">{row.phone}</TableCell>
-                            <TableCell>
-                              {row.type ? (
-                                <Badge variant={row.type === "casual" ? "info" : "success"} className="text-xs capitalize">
-                                  {row.type}
-                                </Badge>
-                              ) : "—"}
-                            </TableCell>
-                            <TableCell className="text-xs text-muted-foreground">
-                              {row.type === "casual"
-                                ? (row.daily_rate ? `${row.daily_rate}/siku` : "—")
-                                : (row.monthly_salary ? `${row.monthly_salary}/mwezi` : "—")}
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </div>
-                </div>
-              )}
-              <DialogFooter>
-                <Button variant="outline" onClick={() => setImportOpen(false)}>Ghairi</Button>
-                <Button onClick={handleImport} disabled={!csvFile || csvPreview.length === 0 || importing}>
-                  {importing ? (
-                    <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Inaingiza...</>
-                  ) : (
-                    <><Upload className="h-4 w-4 mr-2" />Ingiza {csvPreview.length > 0 ? `(${csvPreview.length})` : ""}</>
-                  )}
-                </Button>
-              </DialogFooter>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      <ImportEmployeesDialog open={importOpen} onOpenChange={setImportOpen} />
     </div>
   );
 }
