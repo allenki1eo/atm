@@ -7,20 +7,15 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { DollarSign, Plus, Search, TrendingDown, TrendingUp, Loader2, CalendarClock, AlertTriangle, CheckCircle2, Inbox, X } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle,
+} from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import {
   Table,
   TableBody,
@@ -29,6 +24,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import type { ColumnDef, FilterFn } from "@tanstack/react-table";
+import { DataTable, inListFilter, type DataTableFacet } from "@/components/data-table/data-table";
+import { DataTableColumnHeader } from "@/components/data-table/column-header";
 import { toast } from "@/hooks/use-toast";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -306,6 +304,63 @@ export default function AdvancesPage() {
   const totalOwedByEmployees = employeeBalances
     .filter((e) => e.balance < 0)
     .reduce((s, e) => s + Math.abs(e.balance), 0);
+
+
+  const txRows = (selectedEmployee ? empTx?.transactions : allTx?.transactions) ?? [];
+  const txFacets: DataTableFacet[] = [
+    {
+      columnId: "type",
+      title: "Aina",
+      options: Object.entries(TX_LABELS).map(([value, label]) => ({
+        value,
+        label,
+        count: txRows.filter((tx) => tx.type === value).length,
+      })),
+    },
+  ];
+
+  const txColumns: ColumnDef<Transaction, unknown>[] = [
+    {
+      accessorKey: "employee_name",
+      meta: { label: "Mfanyakazi", className: "font-medium" },
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Mfanyakazi" />,
+    },
+    {
+      accessorKey: "type",
+      filterFn: inListFilter as FilterFn<Transaction>,
+      meta: { label: "Aina" },
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Aina" />,
+      cell: ({ row }) => (
+        <Badge variant={row.original.amount >= 0 ? "success" : "destructive"}>
+          {TX_LABELS[row.original.type] ?? row.original.type}
+        </Badge>
+      ),
+    },
+    {
+      accessorKey: "amount",
+      meta: { label: "Kiasi" },
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Kiasi" />,
+      cell: ({ row }) => (
+        <span className={row.original.amount >= 0 ? "text-success-foreground font-semibold" : "text-danger-foreground font-semibold"}>
+          {row.original.amount >= 0 ? "+" : ""}{formatCurrency(row.original.amount)}
+        </span>
+      ),
+    },
+    {
+      id: "description",
+      accessorFn: (tx) => tx.description ?? "",
+      enableSorting: false,
+      meta: { label: "Maelezo", className: "hidden sm:table-cell text-muted-foreground text-sm" },
+      header: "Maelezo",
+      cell: ({ row }) => row.original.description ?? "—",
+    },
+    {
+      accessorKey: "created_at",
+      meta: { label: "Tarehe", className: "text-sm text-muted-foreground" },
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Tarehe" />,
+      cell: ({ row }) => formatDate(row.original.created_at),
+    },
+  ];
 
   return (
     <div className="space-y-6">
@@ -699,94 +754,44 @@ export default function AdvancesPage() {
 
         {/* History tab */}
         <TabsContent value="history" className="mt-4 space-y-4">
-          <div className="flex gap-3">
-            <div className="relative flex-1 max-w-xs">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Tafuta mfanyakazi..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-9"
-              />
-            </div>
-            <Select value={selectedEmployee} onValueChange={setSelectedEmployee}>
-              <SelectTrigger className="w-full sm:w-48">
-                <SelectValue placeholder="Wafanyakazi wote" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="">Wafanyakazi wote</SelectItem>
-                {(employees ?? []).map((emp) => (
-                  <SelectItem key={emp.id} value={emp.id}>{emp.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <Card className="overflow-hidden">
-            <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Mfanyakazi</TableHead>
-                  <TableHead>Aina</TableHead>
-                  <TableHead>Kiasi</TableHead>
-                  <TableHead className="hidden sm:table-cell">Maelezo</TableHead>
-                  <TableHead>Tarehe</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {txLoading ? (
-                  Array.from({ length: 4 }).map((_, i) => (
-                    <TableRow key={i}>
-                      {[1,2,3,4,5].map((j) => <TableCell key={j}><Skeleton className="h-4 w-full" /></TableCell>)}
-                    </TableRow>
-                  ))
-                ) : (selectedEmployee ? empTx?.transactions : allTx?.transactions)?.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
-                      Hakuna miamala
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  (selectedEmployee ? empTx?.transactions : allTx?.transactions ?? [])?.map((tx) => (
-                    <TableRow key={tx.id}>
-                      <TableCell className="font-medium">{tx.employee_name}</TableCell>
-                      <TableCell>
-                        <Badge variant={tx.amount >= 0 ? "success" : "destructive"}>
-                          {TX_LABELS[tx.type] ?? tx.type}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className={tx.amount >= 0 ? "text-success-foreground font-semibold" : "text-danger-foreground font-semibold"}>
-                        {tx.amount >= 0 ? "+" : ""}{formatCurrency(tx.amount)}
-                      </TableCell>
-                      <TableCell className="hidden sm:table-cell text-muted-foreground text-sm">
-                        {tx.description ?? "—"}
-                      </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
-                        {formatDate(tx.created_at)}
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-            </div>
-          </Card>
+          <DataTable
+            columns={txColumns}
+            data={(selectedEmployee ? empTx?.transactions : allTx?.transactions) ?? []}
+            getRowId={(tx) => tx.id}
+            loading={txLoading}
+            searchColumn="employee_name"
+            searchPlaceholder="Tafuta mfanyakazi..."
+            facets={txFacets}
+            emptyText="Hakuna miamala"
+            toolbarExtra={
+              <Select value={selectedEmployee} onValueChange={setSelectedEmployee}>
+                <SelectTrigger className="h-8 w-full sm:w-48">
+                  <SelectValue placeholder="Wafanyakazi wote" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">Wafanyakazi wote</SelectItem>
+                  {(employees ?? []).map((emp) => (
+                    <SelectItem key={emp.id} value={emp.id}>{emp.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            }
+          />
         </TabsContent>
       </Tabs>
 
       {/* New deduction schedule dialog */}
-      <Dialog open={scheduleDialogOpen} onOpenChange={setScheduleDialogOpen}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
+      <Sheet open={scheduleDialogOpen} onOpenChange={setScheduleDialogOpen}>
+        <SheetContent side="right" className="w-full gap-0 overflow-y-auto px-4 pb-4 sm:max-w-md">
+          <SheetHeader className="px-0">
+            <SheetTitle className="flex items-center gap-2">
               <CalendarClock className="h-5 w-5" />
               Ratiba ya Mkopo
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription>
               Weka kiasi cha deni na kiasi cha kukatwa kila mwezi
-            </DialogDescription>
-          </DialogHeader>
+            </SheetDescription>
+          </SheetHeader>
 
           <form onSubmit={handleSchedSubmit((d) => scheduleMutation.mutate(d))} className="space-y-4">
             <div className="space-y-2">
@@ -859,7 +864,7 @@ export default function AdvancesPage() {
               <Input placeholder="Sababu ya mkopo..." {...regSched("notes")} />
             </div>
 
-            <DialogFooter>
+            <SheetFooter className="px-0 sm:flex-row sm:justify-end">
               <Button type="button" variant="outline" onClick={() => setScheduleDialogOpen(false)}>
                 Ghairi
               </Button>
@@ -868,23 +873,23 @@ export default function AdvancesPage() {
                   <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Inahifadhi...</>
                 ) : "Hifadhi Ratiba"}
               </Button>
-            </DialogFooter>
+            </SheetFooter>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       {/* New transaction dialog */}
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
+      <Sheet open={dialogOpen} onOpenChange={setDialogOpen}>
+        <SheetContent side="right" className="w-full gap-0 overflow-y-auto px-4 pb-4 sm:max-w-md">
+          <SheetHeader className="px-0">
+            <SheetTitle className="flex items-center gap-2">
               <DollarSign className="h-5 w-5" />
               Muamala Mpya
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription>
               Weka mkopo, ukataji au malipo ya mshahara
-            </DialogDescription>
-          </DialogHeader>
+            </SheetDescription>
+          </SheetHeader>
 
           <form onSubmit={handleSubmit((d) => createMutation.mutate(d))} className="space-y-4">
             <div className="space-y-2">
@@ -941,7 +946,7 @@ export default function AdvancesPage() {
               <Input placeholder="Sababu ya muamala..." {...register("description")} />
             </div>
 
-            <DialogFooter>
+            <SheetFooter className="px-0 sm:flex-row sm:justify-end">
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
                 Ghairi
               </Button>
@@ -950,10 +955,10 @@ export default function AdvancesPage() {
                   <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Inahifadhi...</>
                 ) : "Hifadhi"}
               </Button>
-            </DialogFooter>
+            </SheetFooter>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

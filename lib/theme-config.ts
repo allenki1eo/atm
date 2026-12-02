@@ -156,15 +156,84 @@ export function readUserTheme(userId: string): ColorThemeState | null {
   }
 }
 
+/**
+ * The user's own choice on this browser, or null when they have not picked
+ * one (then the company default applies). Entries written before company
+ * defaults existed have no `explicit` flag; those count as a choice only if
+ * they differ from the built-in default.
+ */
+export function readUserOverride(userId: string): ColorThemeState | null {
+  if (typeof window === "undefined") return null
+  try {
+    const raw = window.localStorage.getItem(userThemeKey(userId))
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as Record<string, unknown> | null
+    const state = parseTheme(parsed)
+    const explicit = parsed?.explicit === true
+    const differs =
+      state.color !== DEFAULT_THEME.color ||
+      state.base !== DEFAULT_THEME.base ||
+      state.radius !== DEFAULT_THEME.radius
+    return explicit || differs ? state : null
+  } catch {
+    return null
+  }
+}
+
+/** Pre-paint cache read by the inline bootstrap script (last applied theme). */
+export function cacheDeviceTheme(state: ColorThemeState) {
+  if (typeof window === "undefined") return
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(state))
+  } catch {
+    // ignore
+  }
+}
+
+/** Save an explicit choice for this user on this browser. */
 export function persistTheme(state: ColorThemeState, userId?: string) {
   if (typeof window === "undefined") return
   try {
     window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(state))
     if (userId) {
-      window.localStorage.setItem(userThemeKey(userId), JSON.stringify(state))
+      window.localStorage.setItem(
+        userThemeKey(userId),
+        JSON.stringify({ ...state, explicit: true })
+      )
     }
   } catch {
     // storage full or blocked: the theme still applies for this session
   }
 }
 
+export function clearUserOverride(userId: string) {
+  if (typeof window === "undefined") return
+  try {
+    window.localStorage.removeItem(userThemeKey(userId))
+  } catch {
+    // ignore
+  }
+}
+
+/** Last company default seen by this browser (so it applies before the fetch). */
+export const COMPANY_THEME_CACHE_KEY = "atwork-theme:company"
+
+export function readCompanyThemeCache(): ColorThemeState | null {
+  if (typeof window === "undefined") return null
+  try {
+    const raw = window.localStorage.getItem(COMPANY_THEME_CACHE_KEY)
+    return raw ? parseTheme(JSON.parse(raw)) : null
+  } catch {
+    return null
+  }
+}
+
+export function writeCompanyThemeCache(state: ColorThemeState | null) {
+  if (typeof window === "undefined") return
+  try {
+    if (state) window.localStorage.setItem(COMPANY_THEME_CACHE_KEY, JSON.stringify(state))
+    else window.localStorage.removeItem(COMPANY_THEME_CACHE_KEY)
+  } catch {
+    // ignore
+  }
+}

@@ -1,6 +1,9 @@
 "use client"
 
-import { CheckIcon } from "lucide-react"
+import * as React from "react"
+import { Building2Icon, CheckIcon, RotateCcwIcon } from "lucide-react"
+import { useSession } from "next-auth/react"
+import { toast } from "sonner"
 import { Area, AreaChart, ResponsiveContainer } from "recharts"
 
 import { useColorTheme } from "@/components/theme/color-theme-provider"
@@ -11,6 +14,7 @@ import {
   COLOR_IDS,
   COLOR_THEMES,
   RADIUS_OPTIONS,
+  type ColorThemeState,
 } from "@/lib/theme-config"
 import { StatusBadge } from "@/components/attendance/status-badge"
 import { Badge } from "@/components/ui/badge"
@@ -36,6 +40,8 @@ const PREVIEW_DATA = [
 
 export function AppearanceForm() {
   const { theme, setTheme, mounted } = useColorTheme()
+  const { data: session } = useSession()
+  const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin"
 
   return (
     <div className="flex w-full flex-col gap-6">
@@ -44,7 +50,7 @@ export function AppearanceForm() {
         <p className="text-sm text-muted-foreground">
           Chagua rangi, kijivu cha msingi, pembeni, na hali ya mwanga. Mabadiliko
           yanaonekana mara moja kwenye skrini zote na yanahifadhiwa kwa akaunti
-          yako kwenye kifaa hiki.
+          yako kwenye kifaa hiki. Usipochagua, unafuata chaguo-msingi la kampuni.
         </p>
       </div>
 
@@ -167,6 +173,8 @@ export function AppearanceForm() {
             </div>
             <ModeButtons />
           </section>
+
+          <CompanyDefaultSection isAdmin={isAdmin} />
         </div>
 
         <Card className="lg:sticky lg:top-6" data-appearance-preview>
@@ -231,5 +239,105 @@ export function AppearanceForm() {
         </Card>
       </div>
     </div>
+  )
+}
+
+function themeLabel(t: Pick<ColorThemeState, "color" | "base" | "radius">) {
+  return `${COLOR_THEMES[t.color].name} · ${BASE_THEMES[t.base].name} · ${t.radius}rem`
+}
+
+function CompanyDefaultSection({ isAdmin }: { isAdmin: boolean }) {
+  const { theme, mounted, companyTheme, hasOverride, resetToCompany, setCompanyTheme } =
+    useColorTheme()
+  const [saving, setSaving] = React.useState(false)
+
+  const save = async (body: object, success: string) => {
+    setSaving(true)
+    try {
+      const res = await fetch("/api/settings/theme", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error || "Imeshindikana kuhifadhi")
+      setCompanyTheme(data.theme ? { ...data.theme } : null)
+      toast.success(success)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Imeshindikana kuhifadhi")
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const sameAsCompany =
+    !!companyTheme &&
+    companyTheme.color === theme.color &&
+    companyTheme.base === theme.base &&
+    companyTheme.radius === theme.radius
+
+  return (
+    <section className="flex flex-col gap-3" data-company-theme>
+      <div>
+        <h3 className="flex items-center gap-2 text-sm font-medium">
+          <Building2Icon className="size-4 text-muted-foreground" />
+          Chaguo-msingi la kampuni
+        </h3>
+        <p className="text-xs text-muted-foreground">
+          Vivinjari vipya na watumiaji ambao hawajachagua wanapata mwonekano huu.
+        </p>
+      </div>
+      <div className="flex flex-col gap-3 rounded-lg border p-3 text-sm">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-muted-foreground">Kampuni:</span>
+          {companyTheme ? (
+            <Badge variant="secondary">{themeLabel(companyTheme)}</Badge>
+          ) : (
+            <Badge variant="outline">Haijawekwa (Emerald)</Badge>
+          )}
+        </div>
+        {mounted && (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-muted-foreground">
+              {hasOverride
+                ? "Unatumia chaguo lako mwenyewe kwenye kifaa hiki."
+                : "Unafuata chaguo-msingi la kampuni."}
+            </span>
+            {hasOverride && (
+              <Button variant="outline" size="sm" onClick={resetToCompany}>
+                <RotateCcwIcon />
+                Fuata kampuni
+              </Button>
+            )}
+          </div>
+        )}
+        {isAdmin && (
+          <div className="flex flex-wrap gap-2 border-t pt-3">
+            <Button
+              size="sm"
+              disabled={saving || !mounted || sameAsCompany}
+              onClick={() =>
+                save(
+                  { color: theme.color, base: theme.base, radius: theme.radius },
+                  "Chaguo-msingi la kampuni limehifadhiwa"
+                )
+              }
+            >
+              Weka huu kuwa chaguo-msingi
+            </Button>
+            {companyTheme && (
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={saving}
+                onClick={() => save({ reset: true }, "Chaguo-msingi la kampuni limeondolewa")}
+              >
+                Ondoa chaguo-msingi
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
+    </section>
   )
 }
