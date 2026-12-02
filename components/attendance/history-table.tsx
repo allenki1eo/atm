@@ -287,6 +287,15 @@ export function HistoryTable({
   });
   const [pagination, setPagination] = React.useState({ pageIndex: 0, pageSize: 20 });
 
+  // When the employee scope changes (month, Master Roll toggle, visibility),
+  // go back to page 1 so we never sit on a page past the end of the data.
+  const scopeKey = React.useMemo(() => rows.map((r) => r.employee_id).join("|"), [rows]);
+  const [prevScopeKey, setPrevScopeKey] = React.useState(scopeKey);
+  if (scopeKey !== prevScopeKey) {
+    setPrevScopeKey(scopeKey);
+    setPagination((p) => (p.pageIndex === 0 ? p : { ...p, pageIndex: 0 }));
+  }
+
   const columns = React.useMemo(() => buildColumns(onOpen), [onOpen]);
 
   const table = useReactTable({
