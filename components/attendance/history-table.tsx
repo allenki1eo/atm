@@ -317,6 +317,14 @@ export function HistoryTable({
     autoResetPageIndex: false,
   });
 
+  // Rows can stop matching the active filters after a refetch (e.g. a request
+  // approved out of a status filter) without the row ids changing. Pull the
+  // page back into range so we never show an empty page past the end.
+  const pageCount = table.getPageCount();
+  if (pagination.pageIndex > 0 && pagination.pageIndex >= pageCount) {
+    setPagination((p) => ({ ...p, pageIndex: Math.max(0, pageCount - 1) }));
+  }
+
   const orderedRows = table.getPrePaginationRowModel().rows;
   const orderKey = orderedRows.map((r) => r.id).join("|");
   const lastKey = React.useRef<string | null>(null);
