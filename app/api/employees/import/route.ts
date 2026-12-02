@@ -212,7 +212,7 @@ export async function POST(request: NextRequest) {
 
     // Send SMS with login credentials
     const message =
-      `Karibu TrustTrack! Jina: ${name}. ` +
+      `Karibu AtWork! Jina: ${name}. ` +
       `Ingia kwa nambari yako: ${phone}. ` +
       `PIN: ${pin}. Usishiriki PIN hii. ` +
       `Ingia hapa: https://atwork.eastafricanspirit.co.tz/login`;

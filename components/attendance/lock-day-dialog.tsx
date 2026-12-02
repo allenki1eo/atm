@@ -34,7 +34,7 @@ export function LockDayDialog({ date, unmarkedCount, onLocked }: LockDayDialogPr
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" className="text-amber-700 border-amber-200 hover:bg-amber-50">
+        <Button variant="outline" className="text-warning-foreground border-warning-foreground/25 hover:bg-warning">
           <Lock className="h-4 w-4 mr-2" />
           Lock Day
         </Button>
@@ -42,7 +42,7 @@ export function LockDayDialog({ date, unmarkedCount, onLocked }: LockDayDialogPr
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Lock className="h-5 w-5 text-amber-500" />
+            <Lock className="h-5 w-5 text-warning-foreground" />
             Lock Attendance for {formatDate(date)}
           </DialogTitle>
           <DialogDescription>
@@ -52,9 +52,9 @@ export function LockDayDialog({ date, unmarkedCount, onLocked }: LockDayDialogPr
         </DialogHeader>
 
         {unmarkedCount > 0 && (
-          <div className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3">
-            <AlertTriangle className="h-4 w-4 text-amber-600 mt-0.5 shrink-0" />
-            <div className="text-sm text-amber-800">
+          <div className="flex items-start gap-3 rounded-lg border border-warning-foreground/25 bg-warning p-3">
+            <AlertTriangle className="h-4 w-4 text-warning-foreground mt-0.5 shrink-0" />
+            <div className="text-sm text-warning-foreground">
               <p className="font-medium">Warning: {unmarkedCount} employees not yet marked</p>
               <p className="text-xs mt-1">
                 Locking will leave these employees without attendance records for today.

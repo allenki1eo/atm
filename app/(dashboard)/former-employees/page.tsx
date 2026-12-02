@@ -250,11 +250,11 @@ export default function FormerEmployeesPage() {
 
       <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
         <Card><CardContent className="p-3">
-          <p className="text-xl font-bold text-amber-600">{employees?.length ?? 0}</p>
+          <p className="text-xl font-bold text-warning-foreground">{employees?.length ?? 0}</p>
           <p className="text-xs text-muted-foreground">Wafanyakazi wa Zamani</p>
         </CardContent></Card>
         <Card><CardContent className="p-3">
-          <p className="text-xl font-bold text-blue-600">
+          <p className="text-xl font-bold text-info-foreground">
             {employees?.filter((e) => e.type === "fulltime").length ?? 0}
           </p>
           <p className="text-xs text-muted-foreground">Kudumu (Fulltime)</p>
@@ -298,7 +298,7 @@ export default function FormerEmployeesPage() {
                   <TableRow key={emp.id} className="bg-muted/20">
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <UserX className="h-4 w-4 text-amber-500 shrink-0" />
+                        <UserX className="h-4 w-4 text-warning-foreground shrink-0" />
                         <div>
                           <p className="font-medium">{emp.name}</p>
                           <p className="text-xs text-muted-foreground sm:hidden">{emp.department ?? "—"}</p>
@@ -332,7 +332,7 @@ export default function FormerEmployeesPage() {
                           variant="ghost"
                           size="icon"
                           title="Rejoin"
-                          className="text-emerald-700 hover:text-emerald-700 h-8 w-8"
+                          className="text-success-foreground hover:text-success-foreground h-8 w-8"
                           disabled={rejoinMutation.isPending}
                           onClick={() => rejoinMutation.mutate(emp)}
                         >
@@ -356,7 +356,7 @@ export default function FormerEmployeesPage() {
         <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Award className="h-5 w-5 text-amber-600" />
+              <Award className="h-5 w-5 text-warning-foreground" />
               Cheti cha Huduma
             </DialogTitle>
             <DialogDescription>

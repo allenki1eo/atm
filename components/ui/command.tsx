@@ -43,10 +43,8 @@ function CommandDialog({
   return (
     <Dialog {...props}>
       <DialogContent
-        className={cn(
-          "overflow-hidden p-0 [&>button:last-child]:hidden",
-          className
-        )}
+        className={cn("overflow-hidden p-0", className)}
+        showCloseButton={false}
       >
         <DialogHeader className="sr-only">
           <DialogTitle>{title}</DialogTitle>

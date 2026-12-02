@@ -313,7 +313,7 @@ export default function LeavePage() {
                         (isHROrAdmin && req.status === "pending_hr")) && (
                         <>
                           <Button size="sm" variant="ghost"
-                            className="h-7 text-xs text-green-700 hover:text-green-700 hover:bg-green-50"
+                            className="h-7 text-xs text-success-foreground hover:text-success-foreground hover:bg-success"
                             onClick={() => openReview(req, "approved")}>
                             <CheckCircle2 className="h-3 w-3 mr-1" />Idhinisha
                           </Button>
@@ -364,7 +364,7 @@ export default function LeavePage() {
                 <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">Hakuna wafanyakazi</TableCell></TableRow>
               ) : rows.map((row) => {
                 const rem = row.allowed_days + row.carryover_days - row.used_days;
-                const remColor = rem <= 0 ? "text-red-600" : rem <= 7 ? "text-amber-600" : "text-green-700";
+                const remColor = rem <= 0 ? "text-danger-foreground" : rem <= 7 ? "text-warning-foreground" : "text-success-foreground";
                 return (
                   <TableRow key={row.id}>
                     <TableCell className="font-medium">{row.name}</TableCell>
@@ -382,7 +382,7 @@ export default function LeavePage() {
                     </TableCell>
                     <TableCell>
                       <Button size="sm" variant="ghost"
-                        className="h-7 text-xs text-red-600 hover:text-red-700 hover:bg-red-50"
+                        className="h-7 text-xs text-danger-foreground hover:text-danger-foreground hover:bg-danger"
                         onClick={() => openDeduct(row)}>
                         <Scissors className="h-3 w-3 mr-1" />Kata Siku
                       </Button>
@@ -415,7 +415,7 @@ export default function LeavePage() {
           </Button>
         </div>
 
-        <Card className="border-blue-200 bg-blue-50/50">
+        <Card className="border-info-foreground/25 bg-info/50">
           <CardHeader className="pb-2">
             <CardTitle className="text-base flex items-center gap-2">
               <CalendarDays className="h-4 w-4" />Siku za Likizo Zilizobaki
@@ -423,7 +423,7 @@ export default function LeavePage() {
           </CardHeader>
           <CardContent>
             <div className="flex items-end gap-2">
-              <span className="text-4xl font-bold text-blue-700">
+              <span className="text-4xl font-bold text-info-foreground">
                 {balance ? balance.allowed_days - balance.used_days : 28}
               </span>
               <span className="text-xl text-muted-foreground mb-1">/ {balance?.allowed_days ?? 28}</span>
@@ -434,14 +434,14 @@ export default function LeavePage() {
           </CardContent>
         </Card>
 
-        <Card className="border-amber-200 bg-amber-50/60">
+        <Card className="border-warning-foreground/25 bg-warning/60">
           <CardContent className="p-4 flex items-start gap-3">
-            <Info className="h-5 w-5 text-amber-700 shrink-0 mt-0.5" />
+            <Info className="h-5 w-5 text-warning-foreground shrink-0 mt-0.5" />
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-amber-950">
+              <p className="text-sm font-semibold text-warning-foreground">
                 How leave days are counted
               </p>
-              <p className="text-xs text-amber-800">
+              <p className="text-xs text-warning-foreground">
                 The system counts working days only. Weekends and registered
                 public holidays are excluded after submission, so the final
                 approved days can be lower than the calendar-day estimate.
@@ -485,7 +485,7 @@ export default function LeavePage() {
       <div className="grid grid-cols-3 gap-2">
         <Card>
           <CardContent className="p-3">
-            <p className="text-xl font-bold text-amber-600">
+            <p className="text-xl font-bold text-warning-foreground">
               {requests.filter((r) => r.status === "pending_supervisor" || r.status === "pending").length}
             </p>
             <p className="text-xs text-muted-foreground">Kwa Msimamizi</p>
@@ -493,13 +493,13 @@ export default function LeavePage() {
         </Card>
         <Card>
           <CardContent className="p-3">
-            <p className="text-xl font-bold text-blue-600">{requests.filter((r) => r.status === "pending_hr").length}</p>
+            <p className="text-xl font-bold text-info-foreground">{requests.filter((r) => r.status === "pending_hr").length}</p>
             <p className="text-xs text-muted-foreground">Kwa HR</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-3">
-            <p className="text-xl font-bold text-green-600">{requests.filter((r) => r.status === "approved").length}</p>
+            <p className="text-xl font-bold text-success-foreground">{requests.filter((r) => r.status === "approved").length}</p>
             <p className="text-xs text-muted-foreground">Imeidhinishwa</p>
           </CardContent>
         </Card>
@@ -534,7 +534,7 @@ export default function LeavePage() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               {reviewAction === "approved"
-                ? <CheckCircle2 className="h-5 w-5 text-green-600" />
+                ? <CheckCircle2 className="h-5 w-5 text-success-foreground" />
                 : <XCircle className="h-5 w-5 text-destructive" />}
               {reviewAction === "approved" ? "Idhinisha Ombi" : "Kataa Ombi"}
             </DialogTitle>
@@ -599,7 +599,7 @@ export default function LeavePage() {
         <DialogContent className="max-w-sm">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Scissors className="h-5 w-5 text-red-500" />
+              <Scissors className="h-5 w-5 text-danger-foreground" />
               Kata Siku za Likizo
             </DialogTitle>
             <DialogDescription>
@@ -618,7 +618,7 @@ export default function LeavePage() {
                   <span className="text-muted-foreground">Siku Zilizobaki</span>
                   <span className={`font-semibold ${
                     (deductTarget.allowed_days + deductTarget.carryover_days - deductTarget.used_days) <= 0
-                      ? "text-red-600" : "text-green-700"
+                      ? "text-danger-foreground" : "text-success-foreground"
                   }`}>
                     {deductTarget.allowed_days + deductTarget.carryover_days - deductTarget.used_days}
                   </span>
@@ -626,7 +626,7 @@ export default function LeavePage() {
               </div>
 
               {(deductTarget.allowed_days + deductTarget.carryover_days - deductTarget.used_days) <= 0 && (
-                <div className="flex items-start gap-2 text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs">
+                <div className="flex items-start gap-2 text-warning-foreground bg-warning border border-warning-foreground/25 rounded-lg p-3 text-xs">
                   <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                   <span>Mfanyakazi huyu hana siku za likizo zilizobaki. Makato yataweka bakaa kwenye hasi.</span>
                 </div>
@@ -709,7 +709,7 @@ export default function LeavePage() {
             </div>
 
             {daysRequested > 0 && (
-              <div className="rounded-lg border bg-blue-50/50 p-3 text-sm">
+              <div className="rounded-lg border bg-info/50 p-3 text-sm">
                 <div className="flex justify-between items-center">
                   <span className="text-muted-foreground">Makadirio ya siku:</span>
                   <Badge variant="info">{daysRequested} siku</Badge>

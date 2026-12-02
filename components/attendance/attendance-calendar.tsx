@@ -84,7 +84,7 @@ export function AttendanceCalendar({ employeeId, allowCorrection = false }: Atte
     (myCorrections ?? []).map((c) => [c.date, c])
   );
 
-  const monthName = new Date(year, month - 1, 1).toLocaleString("default", {
+  const monthName = new Date(year, month - 1, 1).toLocaleString("sw-TZ", {
     month: "long",
     year: "numeric",
   });
@@ -158,7 +158,7 @@ export function AttendanceCalendar({ employeeId, allowCorrection = false }: Atte
       <div className="flex justify-end">
         <Button variant="outline" size="sm" onClick={downloadMonthCsv} disabled={!data?.records?.length}>
           <Download className="h-4 w-4 mr-1.5" />
-          Download CSV
+          Pakua CSV
         </Button>
       </div>
 
@@ -170,28 +170,28 @@ export function AttendanceCalendar({ employeeId, allowCorrection = false }: Atte
             data.summary.overtime_days > 0 ? "grid-cols-5" : "grid-cols-4"
           )}
         >
-          <div className="rounded-lg bg-green-50 p-2">
-            <p className="text-lg font-bold text-green-700">{data.summary.present}</p>
-            <p className="text-xs text-green-600">Present</p>
+          <div className="rounded-lg bg-success p-2">
+            <p className="text-lg font-bold text-success-foreground">{data.summary.present}</p>
+            <p className="text-xs text-success-foreground">Alikuwepo</p>
           </div>
-          <div className="rounded-lg bg-red-50 p-2">
-            <p className="text-lg font-bold text-red-700">{data.summary.absent}</p>
-            <p className="text-xs text-red-600">Absent</p>
+          <div className="rounded-lg bg-danger p-2">
+            <p className="text-lg font-bold text-danger-foreground">{data.summary.absent}</p>
+            <p className="text-xs text-danger-foreground">Hakuwepo</p>
           </div>
-          <div className="rounded-lg bg-amber-50 p-2">
-            <p className="text-lg font-bold text-amber-700">{data.summary.late}</p>
-            <p className="text-xs text-amber-600">Late</p>
+          <div className="rounded-lg bg-warning p-2">
+            <p className="text-lg font-bold text-warning-foreground">{data.summary.late}</p>
+            <p className="text-xs text-warning-foreground">Alichelewa</p>
           </div>
-          <div className="rounded-lg bg-blue-50 p-2">
-            <p className="text-lg font-bold text-blue-700">{data.summary.half_day}</p>
-            <p className="text-xs text-blue-600">Half Day</p>
+          <div className="rounded-lg bg-info p-2">
+            <p className="text-lg font-bold text-info-foreground">{data.summary.half_day}</p>
+            <p className="text-xs text-info-foreground">Nusu Siku</p>
           </div>
           {data.summary.overtime_days > 0 && (
-            <div className="rounded-lg bg-emerald-50 p-2">
-              <p className="text-lg font-bold text-emerald-800">
+            <div className="rounded-lg bg-success p-2">
+              <p className="text-lg font-bold text-success-foreground">
                 +{formatDays(data.summary.overtime_days)}
               </p>
-              <p className="text-xs text-emerald-700">
+              <p className="text-xs text-success-foreground">
                 OT ({formatHours(data.summary.overtime_hours)}h)
               </p>
             </div>
@@ -217,7 +217,7 @@ export function AttendanceCalendar({ employeeId, allowCorrection = false }: Atte
       <div>
         {/* Day headers */}
         <div className="grid grid-cols-7 mb-1">
-          {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
+          {["Jpi", "Jtt", "Jnn", "Jtn", "Alh", "Iju", "Jmo"].map((d) => (
             <div key={d} className="text-center text-xs font-medium text-muted-foreground py-1">
               {d}
             </div>
@@ -287,7 +287,7 @@ export function AttendanceCalendar({ employeeId, allowCorrection = false }: Atte
       {selectedDate && (
         <div className="rounded-lg border p-3 bg-muted/20 space-y-2">
           <p className="text-sm font-medium">
-            {new Date(selectedDate + "T12:00:00").toLocaleDateString("en-US", {
+            {new Date(selectedDate + "T12:00:00").toLocaleDateString("sw-TZ", {
               weekday: "long",
               month: "long",
               day: "numeric",
@@ -336,7 +336,7 @@ export function AttendanceCalendar({ employeeId, allowCorrection = false }: Atte
             const pending = correctionByDate.get(selectedDate);
             if (pending?.status === "pending") {
               return (
-                <div className="flex items-center gap-2 text-xs text-amber-700">
+                <div className="flex items-center gap-2 text-xs text-warning-foreground">
                   <Clock className="h-3 w-3" />
                   Ombi la marekebisho linasubiri (umeomba &ldquo;
                   {STATUS_LABELS[pending.requested_status as keyof typeof STATUS_LABELS]}&rdquo;)
@@ -345,7 +345,7 @@ export function AttendanceCalendar({ employeeId, allowCorrection = false }: Atte
             }
             if (pending?.status === "denied") {
               return (
-                <p className="text-xs text-red-700">Ombi lililopita lilikataliwa.</p>
+                <p className="text-xs text-danger-foreground">Ombi lililopita lilikataliwa.</p>
               );
             }
             const isFuture = new Date(selectedDate) > new Date();

@@ -1,6 +1,6 @@
-# TrustTrack Attendance System
+# AtWork (formerly TrustTrack)
 
-TrustTrack is a Next.js attendance, payroll, leave, announcements, complaints,
+AtWork is a Next.js attendance, payroll, leave, announcements, complaints,
 and SMS notification system for teams that need role-based HR operations.
 
 The app supports four roles:

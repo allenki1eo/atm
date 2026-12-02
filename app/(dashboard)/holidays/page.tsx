@@ -233,7 +233,7 @@ export default function HolidaysPage() {
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="h-7 text-destructive hover:bg-red-50"
+                          className="h-7 text-destructive hover:bg-danger"
                           onClick={() => {
                             if (confirm(`Futa "${h.name}"?`)) deleteMutation.mutate(h.id);
                           }}
@@ -270,7 +270,7 @@ export default function HolidaysPage() {
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="h-7 text-destructive hover:bg-red-50"
+                          className="h-7 text-destructive hover:bg-danger"
                           onClick={() => {
                             if (confirm(`Futa "${h.name}"?`)) deleteMutation.mutate(h.id);
                           }}

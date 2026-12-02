@@ -105,7 +105,7 @@ export function CorrectionRequestDialog({ open, onOpenChange, date, currentStatu
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <MessageSquareWarning className="h-4 w-4 text-amber-600" />
+            <MessageSquareWarning className="h-4 w-4 text-warning-foreground" />
             Omba Marekebisho
           </DialogTitle>
           <DialogDescription>

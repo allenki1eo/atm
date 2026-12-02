@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
   const phone: string = body.phone ?? "+255712345678";
   const message: string =
     body.message ??
-    "TrustTrack majaribio ya SMS: Ujumbe huu ni wa kujaribu mfumo. Kama umepokea, SMS inafanya kazi vizuri!";
+    "AtWork majaribio ya SMS: Ujumbe huu ni wa kujaribu mfumo. Kama umepokea, SMS inafanya kazi vizuri!";
 
   const { apiKey, senderId } = getSwalaConfig();
   const mode = apiKey ? swalaKeyMode(apiKey) : "missing";

@@ -114,7 +114,7 @@ export async function PUT(
         source: "advance_approved",
       });
     } else {
-      const msg = `TrustTrack: Ombi lako la mkopo limekataliwa.${review_note ? ` Sababu: ${review_note}` : ""}`;
+      const msg = `AtWork: Ombi lako la mkopo limekataliwa.${review_note ? ` Sababu: ${review_note}` : ""}`;
       await sendSMS(emp.phone, msg, {
         sentBy: session.user.id ?? null,
         source: "advance_denied",

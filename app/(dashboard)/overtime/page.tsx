@@ -281,13 +281,13 @@ export default function OvertimePage() {
             <p className="text-xs text-muted-foreground">{formatDays(totalDays)} siku</p>
           </CardContent>
         </Card>
-        <Card className={conflictCount > 0 ? "border-amber-300" : ""}>
+        <Card className={conflictCount > 0 ? "border-warning-foreground/35" : ""}>
           <CardContent className="p-4">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs text-muted-foreground uppercase tracking-wide">Malipo</p>
               {conflictCount > 0 && <Badge variant="warning">{conflictCount} tahadhari</Badge>}
             </div>
-            <p className="text-xl font-bold text-blue-700">{formatCurrency(totalAmount)}</p>
+            <p className="text-xl font-bold text-info-foreground">{formatCurrency(totalAmount)}</p>
             <p className="text-xs text-muted-foreground">jumla ya overtime</p>
           </CardContent>
         </Card>
@@ -324,7 +324,7 @@ export default function OvertimePage() {
                     <TableCell className="font-medium">
                       {employeeEntryCount[entry.employee_id] > 1 ? (
                         <button
-                          className="text-blue-600 hover:underline text-left"
+                          className="text-info-foreground hover:underline text-left"
                           onClick={() => setDetailEmployeeId(entry.employee_id)}
                         >
                           {entry.employee_name}
@@ -353,13 +353,13 @@ export default function OvertimePage() {
                         return <Badge variant={status.variant}>{status.label}</Badge>;
                       })()}
                     </TableCell>
-                    <TableCell className="text-right font-semibold text-blue-700">
+                    <TableCell className="text-right font-semibold text-info-foreground">
                       {formatCurrency(entry.amount)}
                     </TableCell>
                     <TableCell className="hidden sm:table-cell text-muted-foreground text-sm">
                       <div className="space-y-1">
                         {(!entry.attendance_status || entry.attendance_status === "absent") && (
-                          <p className="flex items-center gap-1 text-amber-700">
+                          <p className="flex items-center gap-1 text-warning-foreground">
                             <AlertTriangle className="h-3 w-3" />
                             Angalia attendance
                           </p>
@@ -371,7 +371,7 @@ export default function OvertimePage() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="text-red-500 hover:text-red-700"
+                        className="text-danger-foreground hover:text-danger-foreground"
                         onClick={() => deleteMutation.mutate(entry.id)}
                         disabled={deleteMutation.isPending}
                       >
@@ -410,11 +410,11 @@ export default function OvertimePage() {
                   )}
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="font-semibold text-blue-700">{formatCurrency(entry.amount)}</span>
+                  <span className="font-semibold text-info-foreground">{formatCurrency(entry.amount)}</span>
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="text-red-500 hover:text-red-700 h-7 w-7 p-0"
+                    className="text-danger-foreground hover:text-danger-foreground h-7 w-7 p-0"
                     onClick={() => deleteMutation.mutate(entry.id)}
                     disabled={deleteMutation.isPending}
                   >
@@ -426,7 +426,7 @@ export default function OvertimePage() {
             {detailEntries.length > 1 && (
               <div className="flex justify-between items-center border-t pt-2 font-semibold text-sm">
                 <span>Jumla ({detailEntries.length} rekodi, {formatHours(detailHours)} saa)</span>
-                <span className="text-blue-700">{formatCurrency(detailTotal)}</span>
+                <span className="text-info-foreground">{formatCurrency(detailTotal)}</span>
               </div>
             )}
           </div>
@@ -471,7 +471,7 @@ export default function OvertimePage() {
                 </p>
               )}
               {selectedEmployee?.overtime_rule === "holidays_only" && (
-                <p className="text-xs text-amber-700">
+                <p className="text-xs text-warning-foreground">
                   Mfanyakazi huyu anaruhusiwa overtime kwenye sikukuu tu.
                 </p>
               )}
@@ -536,7 +536,7 @@ export default function OvertimePage() {
                   <span className="text-sm text-muted-foreground">
                     Malipo ya overtime ({formatHours(previewHours)} saa)
                   </span>
-                  <span className="font-bold text-blue-700">{formatCurrency(previewAmount)}</span>
+                  <span className="font-bold text-info-foreground">{formatCurrency(previewAmount)}</span>
                 </div>
                 {isCasual && (
                   <p className="text-xs text-muted-foreground mt-1">

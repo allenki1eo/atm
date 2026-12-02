@@ -74,7 +74,7 @@ export async function POST(
 
   if (body.sendSms) {
     const message =
-      `TrustTrack: Hujambo ${emp.name}! PIN yako mpya: ${pin}. ` +
+      `AtWork: Hujambo ${emp.name}! PIN yako mpya: ${pin}. ` +
       `Ingia kwa nambari: ${emp.phone}. Usishiriki PIN hii. ` +
       `Ingia: https://atwork.eastafricanspirit.co.tz/login`;
     const result = await sendSMS(emp.phone, message, {

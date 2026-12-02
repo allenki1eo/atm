@@ -15,6 +15,14 @@ import {
   UserX, ArrowRightLeft, ExternalLink,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
@@ -660,13 +668,13 @@ export default function EmployeesPage() {
           <p className="text-xs text-muted-foreground">Jumla</p>
         </CardContent></Card>
         <Card><CardContent className="p-3">
-          <p className="text-xl font-bold text-emerald-600">{activeEmployees.length}</p>
+          <p className="text-xl font-bold text-success-foreground">{activeEmployees.length}</p>
           <p className="text-xs text-muted-foreground">Active</p>
         </CardContent></Card>
         <Link href="/former-employees" className="block">
-          <Card className="hover:border-amber-400 transition-colors cursor-pointer">
+          <Card className="hover:border-warning-foreground/45 transition-colors cursor-pointer">
             <CardContent className="p-3">
-              <p className="text-xl font-bold text-amber-600">{inactiveEmployees.length}</p>
+              <p className="text-xl font-bold text-warning-foreground">{inactiveEmployees.length}</p>
               <p className="text-xs text-muted-foreground flex items-center gap-1">
                 Inactive <ExternalLink className="h-3 w-3" />
               </p>
@@ -674,7 +682,7 @@ export default function EmployeesPage() {
           </Card>
         </Link>
         <Card><CardContent className="p-3">
-          <p className="text-xl font-bold text-blue-600">
+          <p className="text-xl font-bold text-info-foreground">
             {visibleEmployees.filter((e) => e.type === "casual").length}
           </p>
           <p className="text-xs text-muted-foreground">Mkataba</p>
@@ -683,15 +691,15 @@ export default function EmployeesPage() {
 
       {/* Inactive employees callout */}
       {canManage && inactiveEmployees.length > 0 && (
-        <div className="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-800 px-4 py-3">
-          <div className="flex items-center gap-2 text-sm text-amber-800 dark:text-amber-400">
+        <div className="flex items-center justify-between rounded-lg border border-warning-foreground/25 bg-warning px-4 py-3">
+          <div className="flex items-center gap-2 text-sm text-warning-foreground ">
             <UserX className="h-4 w-4 shrink-0" />
             <span>
               <strong>{inactiveEmployees.length}</strong>{" "}
               {inactiveEmployees.length === 1 ? "mfanyakazi amewekwa" : "wafanyakazi wamewekwa"} inactive — wanapatikana katika sehemu ya Wafanyakazi wa Zamani.
             </span>
           </div>
-          <Button variant="outline" size="sm" asChild className="shrink-0 border-amber-300 text-amber-800 hover:bg-amber-100 dark:border-amber-700 dark:text-amber-400">
+          <Button variant="outline" size="sm" asChild className="shrink-0 border-warning-foreground/35 text-warning-foreground hover:bg-warning ">
             <Link href="/former-employees">
               Wafanyakazi wa Zamani
               <ExternalLink className="h-3 w-3 ml-1" />
@@ -736,12 +744,12 @@ export default function EmployeesPage() {
                       <div className="flex items-center gap-2">
                         <p className="font-medium leading-tight">{emp.name}</p>
                         {emp.active === 0 ? (
-                          <Badge variant="outline" className="text-xs text-amber-700 border-amber-300">
+                          <Badge variant="outline" className="text-xs text-warning-foreground border-warning-foreground/35">
                             <UserX className="h-3 w-3 mr-1" />
                             Inactive
                           </Badge>
                         ) : (
-                          <Badge variant="outline" className="text-xs text-emerald-700 border-emerald-300">
+                          <Badge variant="outline" className="text-xs text-success-foreground border-success-foreground/35">
                             <UserCheck className="h-3 w-3 mr-1" />
                             Active
                           </Badge>
@@ -789,7 +797,7 @@ export default function EmployeesPage() {
                             variant="ghost"
                             size="icon"
                             title="Rejoin"
-                            className="text-emerald-700 hover:text-emerald-700"
+                            className="text-success-foreground hover:text-success-foreground"
                             disabled={rejoinMutation.isPending}
                             onClick={() => rejoinMutation.mutate(emp)}
                           >
@@ -805,7 +813,7 @@ export default function EmployeesPage() {
                                 variant="ghost"
                                 size="icon"
                                 title="Pandisha kuwa supervisor"
-                                className="text-emerald-700 hover:text-emerald-700"
+                                className="text-success-foreground hover:text-success-foreground"
                                 onClick={() => setRoleTarget({ emp, action: "promote" })}
                               >
                                 <ShieldCheck className="h-4 w-4" />
@@ -816,7 +824,7 @@ export default function EmployeesPage() {
                                 variant="ghost"
                                 size="icon"
                                 title="Rudisha kuwa mfanyakazi"
-                                className="text-amber-700 hover:text-amber-700"
+                                className="text-warning-foreground hover:text-warning-foreground"
                                 onClick={() => setRoleTarget({ emp, action: "demote" })}
                               >
                                 <ShieldOff className="h-4 w-4" />
@@ -883,19 +891,20 @@ export default function EmployeesPage() {
         </div>
       </Card>
 
-      {/* Create/Edit Dialog */}
-      <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) setEditingEmployee(null); }}>
-        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>{editingEmployee ? "Hariri Mfanyakazi" : "Ongeza Mfanyakazi Mpya"}</DialogTitle>
-            <DialogDescription>
+      {/* Create/Edit form: a side sheet, roomy enough for the long form */}
+      <Sheet open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) setEditingEmployee(null); }}>
+        <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-lg">
+          <SheetHeader className="border-b">
+            <SheetTitle>{editingEmployee ? "Hariri Mfanyakazi" : "Ongeza Mfanyakazi Mpya"}</SheetTitle>
+            <SheetDescription>
               {editingEmployee
                 ? "Sasisha taarifa za mfanyakazi"
                 : "Akaunti ya kuingia itaundwa na PIN itatumwa kwa SMS"}
-            </DialogDescription>
-          </DialogHeader>
+            </SheetDescription>
+          </SheetHeader>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
+            <div className="flex-1 space-y-4 overflow-y-auto p-4">
             <div className="space-y-2">
               <Label>Jina Kamili</Label>
               <Input placeholder="Juma Salim" {...register("name")} />
@@ -1102,7 +1111,8 @@ export default function EmployeesPage() {
               </div>
             </div>
 
-            <DialogFooter>
+            </div>
+            <SheetFooter className="border-t sm:flex-row sm:justify-end">
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
                 Ghairi
               </Button>
@@ -1111,10 +1121,10 @@ export default function EmployeesPage() {
                   <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Inahifadhi...</>
                 ) : editingEmployee ? "Hifadhi Mabadiliko" : "Ongeza Mfanyakazi"}
               </Button>
-            </DialogFooter>
+            </SheetFooter>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       {/* Delete confirmation dialog */}
       <Dialog open={!!deleteTarget} onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}>
@@ -1229,7 +1239,7 @@ export default function EmployeesPage() {
                   }}>Nakili</Button>
                 </div>
                 {pinResetResult.smsSent ? (
-                  <p className="text-xs text-emerald-600 mt-2">SMS imetumwa kwa {pinResetTarget?.phone}</p>
+                  <p className="text-xs text-success-foreground mt-2">SMS imetumwa kwa {pinResetTarget?.phone}</p>
                 ) : (
                   <p className="text-xs text-muted-foreground mt-2">SMS haikutumwa — toa PIN hii kwa mkono.</p>
                 )}
@@ -1285,17 +1295,18 @@ export default function EmployeesPage() {
       </Dialog>
 
       {/* Employee history dialog */}
-      <Dialog open={!!historyTarget} onOpenChange={(open) => { if (!open) setHistoryTarget(null); }}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
+      <Sheet open={!!historyTarget} onOpenChange={(open) => { if (!open) setHistoryTarget(null); }}>
+        <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-2xl">
+          <SheetHeader className="border-b">
+            <SheetTitle className="flex items-center gap-2">
               <History className="h-5 w-5" />
               Historia ya {historyTarget?.name}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription>
               Angalia inactive/rejoined events na transfer kati ya kampuni au sehemu.
-            </DialogDescription>
-          </DialogHeader>
+            </SheetDescription>
+          </SheetHeader>
+          <div className="flex-1 overflow-y-auto p-4">
 
           {historyLoading ? (
             <div className="py-8 text-center text-muted-foreground">
@@ -1386,8 +1397,9 @@ export default function EmployeesPage() {
               </div>
             </div>
           )}
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {/* Promote/Demote confirmation dialog */}
       <Dialog open={!!roleTarget} onOpenChange={(open) => { if (!open) setRoleTarget(null); }}>
@@ -1395,9 +1407,9 @@ export default function EmployeesPage() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               {roleTarget?.action === "promote" ? (
-                <><ShieldCheck className="h-5 w-5 text-emerald-600" />Pandisha kuwa Supervisor</>
+                <><ShieldCheck className="h-5 w-5 text-success-foreground" />Pandisha kuwa Supervisor</>
               ) : (
-                <><ShieldOff className="h-5 w-5 text-amber-600" />Rudisha kuwa Mfanyakazi</>
+                <><ShieldOff className="h-5 w-5 text-warning-foreground" />Rudisha kuwa Mfanyakazi</>
               )}
             </DialogTitle>
             <DialogDescription>
@@ -1439,7 +1451,7 @@ export default function EmployeesPage() {
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <KeyRound className="h-5 w-5 text-amber-600" />
+              <KeyRound className="h-5 w-5 text-warning-foreground" />
               Badilisha Nywila
             </DialogTitle>
             <DialogDescription>
@@ -1487,7 +1499,7 @@ export default function EmployeesPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <KeyRound className="h-5 w-5 text-green-600" />
+              <KeyRound className="h-5 w-5 text-success-foreground" />
               Akaunti Imeundwa
             </DialogTitle>
             <DialogDescription>
@@ -1537,15 +1549,15 @@ export default function EmployeesPage() {
               {importSummary && (
                 <div className="grid grid-cols-3 gap-3">
                   <Card><CardContent className="p-3 text-center">
-                    <p className="text-2xl font-bold text-green-600">{importSummary.succeeded}</p>
+                    <p className="text-2xl font-bold text-success-foreground">{importSummary.succeeded}</p>
                     <p className="text-xs text-muted-foreground">Wamefanikiwa</p>
                   </CardContent></Card>
                   <Card><CardContent className="p-3 text-center">
-                    <p className="text-2xl font-bold text-red-600">{importSummary.failed}</p>
+                    <p className="text-2xl font-bold text-danger-foreground">{importSummary.failed}</p>
                     <p className="text-xs text-muted-foreground">Wameshindwa</p>
                   </CardContent></Card>
                   <Card><CardContent className="p-3 text-center">
-                    <p className="text-2xl font-bold text-blue-600">{importSummary.smsSent}</p>
+                    <p className="text-2xl font-bold text-info-foreground">{importSummary.smsSent}</p>
                     <p className="text-xs text-muted-foreground">SMS Zimetumwa</p>
                   </CardContent></Card>
                 </div>
@@ -1568,12 +1580,12 @@ export default function EmployeesPage() {
                         <TableCell className="text-muted-foreground text-xs">{r.phone}</TableCell>
                         <TableCell>
                           {r.status === "success" ? (
-                            <div className="flex items-center gap-1 text-green-600">
+                            <div className="flex items-center gap-1 text-success-foreground">
                               <CheckCircle2 className="h-4 w-4" />
                               <span className="text-xs">{r.smsSent ? "OK + SMS" : "OK (SMS pending)"}</span>
                             </div>
                           ) : (
-                            <div className="flex items-center gap-1 text-red-600">
+                            <div className="flex items-center gap-1 text-danger-foreground">
                               <XCircle className="h-4 w-4" />
                               <span className="text-xs">{r.error}</span>
                             </div>

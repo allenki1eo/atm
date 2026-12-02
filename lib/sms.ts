@@ -239,26 +239,26 @@ export async function processSMSQueue() {
 // SMS templates — Swahili
 export const smsTemplates = {
   attendanceMarked: (name: string, status: string, date: string, daysTotal: number, net: string) =>
-    `TrustTrack: Hali yako (${status}) imewekwa tarehe ${date}. Siku za kazi mwezi huu: ${daysTotal}. Bakaa: ${net}`,
+    `AtWork: Hali yako (${status}) imewekwa tarehe ${date}. Siku za kazi mwezi huu: ${daysTotal}. Bakaa: ${net}`,
 
   payrollReady: (month: string, days: number, rate: string, gross: string, deadline: string) =>
     `${month}: Umefanya kazi siku ${days} x ${rate}/siku = ${gross}. Maswali? Tembelea HR kabla ya ${deadline}`,
 
   advanceApproved: (amount: string, newBalance: string) =>
-    `TrustTrack: Mkopo wa ${amount} umeidhinishwa. Bakaa mpya: ${newBalance}`,
+    `AtWork: Mkopo wa ${amount} umeidhinishwa. Bakaa mpya: ${newBalance}`,
 
   periodLocked: (month: string) =>
-    `TrustTrack: Mahudhurio ya ${month} yamefungwa. Angalia dashibodi yako kwa maelezo.`,
+    `AtWork: Mahudhurio ya ${month} yamefungwa. Angalia dashibodi yako kwa maelezo.`,
 
   advanceRequested: (amount: string) =>
-    `TrustTrack: Ombi lako la mkopo wa ${amount} limepokelewa. Utaarifiwa ukikubaliwa.`,
+    `AtWork: Ombi lako la mkopo wa ${amount} limepokelewa. Utaarifiwa ukikubaliwa.`,
 
   newEmployeeCredentials: (name: string, phone: string, pin: string) =>
-    `Karibu TrustTrack! Jina: ${name}. Ingia kwa nambari yako: ${phone}. PIN ya siri: ${pin}. Usishiriki PIN hii. Ingia hapa: https://atwork.eastafricanspirit.co.tz/login`,
+    `Karibu AtWork! Jina: ${name}. Ingia kwa nambari yako: ${phone}. PIN ya siri: ${pin}. Usishiriki PIN hii. Ingia hapa: https://atwork.eastafricanspirit.co.tz/login`,
 
   correctionApproved: (date: string, status: string) =>
-    `TrustTrack: Marekebisho ya mahudhurio yako ya tarehe ${date} yamekubaliwa. Hali mpya: ${status}.`,
+    `AtWork: Marekebisho ya mahudhurio yako ya tarehe ${date} yamekubaliwa. Hali mpya: ${status}.`,
 
   correctionDenied: (date: string, note?: string) =>
-    `TrustTrack: Marekebisho ya mahudhurio ya tarehe ${date} yamekataliwa.${note ? ` Sababu: ${note}` : ""}`,
+    `AtWork: Marekebisho ya mahudhurio ya tarehe ${date} yamekataliwa.${note ? ` Sababu: ${note}` : ""}`,
 };
