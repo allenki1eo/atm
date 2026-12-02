@@ -10,6 +10,9 @@ import {
   CalendarDays, Plus, CheckCircle2, XCircle, Clock, Loader2,
   Printer, FileText, Scissors, AlertTriangle, Info,
 } from "lucide-react";
+import {
+  Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle,
+} from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,6 +26,9 @@ import {
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
+import type { ColumnDef, FilterFn } from "@tanstack/react-table";
+import { DataTable, inListFilter, type DataTableFacet } from "@/components/data-table/data-table";
+import { DataTableColumnHeader } from "@/components/data-table/column-header";
 import { toast } from "@/hooks/use-toast";
 import { formatDate } from "@/lib/utils";
 
@@ -278,67 +284,127 @@ export default function LeavePage() {
 
   // ── Render ─────────────────────────────────────────────────────────────────
 
-  const renderRequestsTable = (rows: LeaveRequest[], showEmployee = false) => (
-    <Card className="overflow-hidden">
-      <div className="overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              {showEmployee && <TableHead>Mfanyakazi</TableHead>}
-              <TableHead>Aina</TableHead>
-              <TableHead>Tarehe</TableHead>
-              <TableHead>Siku</TableHead>
-              <TableHead>Hali</TableHead>
-              {canReview && <TableHead className="w-32" />}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">Inapakia...</TableCell></TableRow>
-            ) : rows.length === 0 ? (
-              <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">Hakuna maombi</TableCell></TableRow>
-            ) : rows.map((req) => (
-              <TableRow key={req.id}>
-                {showEmployee && <TableCell className="font-medium">{req.employee_name}</TableCell>}
-                <TableCell className="text-sm text-muted-foreground">{leaveTypeLabel(req.leave_type)}</TableCell>
-                <TableCell className="text-sm text-muted-foreground">
-                  {formatDate(req.start_date)} — {formatDate(req.end_date)}
-                </TableCell>
-                <TableCell><Badge variant="secondary">{req.days} siku</Badge></TableCell>
-                <TableCell><StatusBadge status={req.status} /></TableCell>
-                {canReview && (
-                  <TableCell>
-                    <div className="flex items-center gap-1">
-                      {((role === "supervisor" && (req.status === "pending_supervisor" || req.status === "pending")) ||
-                        (isHROrAdmin && req.status === "pending_hr")) && (
-                        <>
-                          <Button size="sm" variant="ghost"
-                            className="h-7 text-xs text-success-foreground hover:text-success-foreground hover:bg-success"
-                            onClick={() => openReview(req, "approved")}>
-                            <CheckCircle2 className="h-3 w-3 mr-1" />Idhinisha
-                          </Button>
-                          <Button size="sm" variant="ghost"
-                            className="h-7 text-xs text-destructive hover:text-destructive"
-                            onClick={() => openReview(req, "denied")}>
-                            <XCircle className="h-3 w-3 mr-1" />Kataa
-                          </Button>
-                        </>
-                      )}
-                      {req.status === "approved" && (
-                        <Button size="sm" variant="ghost" className="h-7 text-xs"
-                          onClick={() => window.open(`/leave/print/${req.id}`, "_blank")}>
-                          <Printer className="h-3 w-3 mr-1" />Chapisha
-                        </Button>
-                      )}
-                    </div>
-                  </TableCell>
+  const canReviewRow = (req: LeaveRequest) =>
+    (role === "supervisor" && (req.status === "pending_supervisor" || req.status === "pending")) ||
+    (isHROrAdmin && req.status === "pending_hr");
+
+  const requestColumns = (showEmployee: boolean): ColumnDef<LeaveRequest, unknown>[] => [
+    ...(showEmployee
+      ? [{
+          accessorKey: "employee_name",
+          meta: { label: "Mfanyakazi", className: "font-medium" },
+          header: ({ column }) => <DataTableColumnHeader column={column} title="Mfanyakazi" />,
+        } satisfies ColumnDef<LeaveRequest, unknown>]
+      : []),
+    {
+      id: "leave_type",
+      accessorFn: (req) => req.leave_type ?? "",
+      filterFn: inListFilter as FilterFn<LeaveRequest>,
+      meta: { label: "Aina", className: "text-sm text-muted-foreground" },
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Aina" />,
+      cell: ({ row }) => leaveTypeLabel(row.original.leave_type),
+    },
+    {
+      accessorKey: "start_date",
+      meta: { label: "Tarehe", className: "text-sm text-muted-foreground" },
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Tarehe" />,
+      cell: ({ row }) => (
+        <>{formatDate(row.original.start_date)} — {formatDate(row.original.end_date)}</>
+      ),
+    },
+    {
+      accessorKey: "days",
+      meta: { label: "Siku" },
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Siku" />,
+      cell: ({ row }) => <Badge variant="secondary">{row.original.days} siku</Badge>,
+    },
+    {
+      id: "status",
+      accessorFn: (req) => (req.status === "pending" ? "pending_supervisor" : req.status),
+      filterFn: inListFilter as FilterFn<LeaveRequest>,
+      meta: { label: "Hali" },
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Hali" />,
+      cell: ({ row }) => <StatusBadge status={row.original.status} />,
+    },
+    ...(canReview
+      ? [{
+          id: "actions",
+          enableHiding: false,
+          meta: { className: "w-32" },
+          header: () => null,
+          cell: ({ row }) => {
+            const req = row.original;
+            return (
+              <div className="flex items-center gap-1">
+                {canReviewRow(req) && (
+                  <>
+                    <Button size="sm" variant="ghost"
+                      className="h-7 text-xs text-success-foreground hover:text-success-foreground hover:bg-success"
+                      onClick={() => openReview(req, "approved")}>
+                      <CheckCircle2 className="h-3 w-3 mr-1" />Idhinisha
+                    </Button>
+                    <Button size="sm" variant="ghost"
+                      className="h-7 text-xs text-destructive hover:text-destructive"
+                      onClick={() => openReview(req, "denied")}>
+                      <XCircle className="h-3 w-3 mr-1" />Kataa
+                    </Button>
+                  </>
                 )}
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-    </Card>
+                {req.status === "approved" && (
+                  <Button size="sm" variant="ghost" className="h-7 text-xs"
+                    onClick={() => window.open(`/leave/print/${req.id}`, "_blank")}>
+                    <Printer className="h-3 w-3 mr-1" />Chapisha
+                  </Button>
+                )}
+              </div>
+            );
+          },
+        } satisfies ColumnDef<LeaveRequest, unknown>]
+      : []),
+  ];
+
+  const requestFacets = (rows: LeaveRequest[]): DataTableFacet[] => {
+    const count = (fn: (r: LeaveRequest) => string) => {
+      const m = new Map<string, number>();
+      for (const r of rows) m.set(fn(r), (m.get(fn(r)) ?? 0) + 1);
+      return m;
+    };
+    const statuses = count((r) => (r.status === "pending" ? "pending_supervisor" : r.status));
+    const types = count((r) => r.leave_type ?? "");
+    return [
+      {
+        columnId: "status",
+        title: "Hali",
+        options: Array.from(statuses.entries()).map(([value, n]) => ({
+          value,
+          label: statusConfig[value as LeaveRequest["status"]]?.label ?? value,
+          count: n,
+        })),
+      },
+      {
+        columnId: "leave_type",
+        title: "Aina",
+        options: Array.from(types.entries()).map(([value, n]) => ({
+          value,
+          label: value ? leaveTypeLabel(value) : "—",
+          count: n,
+        })),
+      },
+    ];
+  };
+
+  const renderRequestsTable = (rows: LeaveRequest[], showEmployee = false, key = "requests") => (
+    <DataTable
+      key={key}
+      columns={requestColumns(showEmployee)}
+      data={rows}
+      getRowId={(req) => req.id}
+      loading={isLoading}
+      searchColumn={showEmployee ? "employee_name" : undefined}
+      searchPlaceholder="Tafuta mfanyakazi..."
+      facets={requestFacets(rows)}
+      emptyText="Hakuna maombi"
+    />
   );
 
   const renderBalancesTable = () => {
@@ -523,7 +589,7 @@ export default function LeavePage() {
       {activeTab === "requests" && renderRequestsTable(requests, true)}
       {activeTab === "balances" && renderBalancesTable()}
       {activeTab === "mine" && renderRequestsTable(
-        requests.filter((r) => r.reviewed_by === userId || r.employee_id === userId), false
+        requests.filter((r) => r.reviewed_by === userId || r.employee_id === userId), false, "mine"
       )}
 
       {renderRequestDialog()}
@@ -663,17 +729,17 @@ export default function LeavePage() {
 
   function renderRequestDialog() {
     return (
-      <Dialog open={requestDialogOpen} onOpenChange={(o) => { setRequestDialogOpen(o); if (!o) reset(); }}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
+      <Sheet open={requestDialogOpen} onOpenChange={(o) => { setRequestDialogOpen(o); if (!o) reset(); }}>
+        <SheetContent side="right" className="w-full gap-0 overflow-y-auto px-4 pb-4 sm:max-w-md">
+          <SheetHeader className="px-0">
+            <SheetTitle className="flex items-center gap-2">
               <CalendarDays className="h-5 w-5" />Omba Likizo
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription>
               Jaza taarifa za ombi lako la likizo. Weekends and registered
               holidays are excluded by the server before the request is saved.
-            </DialogDescription>
-          </DialogHeader>
+            </SheetDescription>
+          </SheetHeader>
 
           <form onSubmit={handleSubmit((d) => requestMutation.mutate({ ...d, employee_id: userId ?? "" }))} className="space-y-4">
             <div className="space-y-2">
@@ -738,17 +804,17 @@ export default function LeavePage() {
               <Textarea placeholder="Eleza sababu ya likizo yako..." {...register("reason")} rows={2} />
             </div>
 
-            <DialogFooter>
+            <SheetFooter className="px-0 sm:flex-row sm:justify-end">
               <Button type="button" variant="outline" onClick={() => setRequestDialogOpen(false)}>Ghairi</Button>
               <Button type="submit" disabled={requestMutation.isPending || daysRequested > remaining}>
                 {requestMutation.isPending
                   ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Inatuma...</>
                   : "Tuma Ombi"}
               </Button>
-            </DialogFooter>
+            </SheetFooter>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     );
   }
 }

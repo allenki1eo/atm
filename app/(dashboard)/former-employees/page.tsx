@@ -9,6 +9,9 @@ import { z } from "zod";
 import {
   UserX, Search, Award, Loader2, Eye, RotateCcw, FileText, Calendar,
 } from "lucide-react";
+import {
+  Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle,
+} from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,7 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter,
+  Dialog, DialogContent,
   DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import {
@@ -349,21 +352,21 @@ export default function FormerEmployeesPage() {
       </Card>
 
       {/* Certificate generation dialog */}
-      <Dialog
+      <Sheet
         open={!!certTarget}
         onOpenChange={(open) => { if (!open) { setCertTarget(null); reset(); } }}
       >
-        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
+        <SheetContent side="right" className="w-full gap-0 overflow-y-auto px-4 pb-4 sm:max-w-md">
+          <SheetHeader className="px-0">
+            <SheetTitle className="flex items-center gap-2">
               <Award className="h-5 w-5 text-warning-foreground" />
               Cheti cha Huduma
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription>
               Jaza taarifa za cheti cha huduma kwa <strong>{certTarget?.name}</strong>.
               Cheti kitafunguliwa kwa kuchapishwa.
-            </DialogDescription>
-          </DialogHeader>
+            </SheetDescription>
+          </SheetHeader>
 
           {certLoading ? (
             <div className="py-6 text-center text-muted-foreground">
@@ -442,7 +445,7 @@ export default function FormerEmployeesPage() {
                 <Input placeholder="Maelezo mengine..." {...register("additional_notes")} />
               </div>
 
-              <DialogFooter>
+              <SheetFooter className="px-0 sm:flex-row sm:justify-end">
                 <Button type="button" variant="outline" onClick={() => { setCertTarget(null); reset(); }}>
                   Ghairi
                 </Button>
@@ -457,11 +460,11 @@ export default function FormerEmployeesPage() {
                     <><FileText className="h-4 w-4 mr-2" />Tengeneza na Chapisha</>
                   )}
                 </Button>
-              </DialogFooter>
+              </SheetFooter>
             </form>
           )}
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       {/* View existing certificate dialog */}
       <Dialog

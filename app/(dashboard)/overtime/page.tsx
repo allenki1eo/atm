@@ -3,11 +3,14 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, CalendarDays, Clock, Plus, Trash2, Loader2, Search, Users } from "lucide-react";
+import {
+  Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle,
+} from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
@@ -15,9 +18,9 @@ import {
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from "@/components/ui/table";
+import type { ColumnDef } from "@tanstack/react-table";
+import { DataTable } from "@/components/data-table/data-table";
+import { DataTableColumnHeader } from "@/components/data-table/column-header";
 import { toast } from "@/hooks/use-toast";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { OVERTIME_HOURS_PER_DAY, formatDays, overtimeDaysFromHours } from "@/lib/overtime";
@@ -200,6 +203,116 @@ export default function OvertimePage() {
     return { label: "Present", variant: "success" as const };
   };
 
+
+  const overtimeColumns: ColumnDef<OvertimeEntry, unknown>[] = [
+    {
+      accessorKey: "employee_name",
+      meta: { label: "Mfanyakazi", className: "font-medium" },
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Mfanyakazi" />,
+      cell: ({ row }) => {
+        const entry = row.original;
+        return employeeEntryCount[entry.employee_id] > 1 ? (
+          <button
+            className="text-info-foreground hover:underline text-left"
+            onClick={() => setDetailEmployeeId(entry.employee_id)}
+          >
+            {entry.employee_name}
+          </button>
+        ) : (
+          entry.employee_name
+        );
+      },
+    },
+    {
+      accessorKey: "employee_type",
+      meta: { label: "Aina" },
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Aina" />,
+      cell: ({ row }) => (
+        <Badge variant={row.original.employee_type === "casual" ? "secondary" : "outline"}>
+          {row.original.employee_type === "casual" ? "Mkataba" : "Kudumu"}
+        </Badge>
+      ),
+    },
+    {
+      accessorKey: "date",
+      meta: { label: "Tarehe" },
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Tarehe" />,
+      cell: ({ row }) => formatDate(row.original.date),
+    },
+    {
+      accessorKey: "hours",
+      meta: { label: "Saa", className: "text-center" },
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Saa" />,
+      cell: ({ row }) => (
+        <>
+          {formatShift(row.original.hours)}
+          {row.original.employee_type === "casual" && (
+            <p className="text-[11px] text-muted-foreground">
+              {formatDays(overtimeDaysFromHours(row.original.hours))} siku
+            </p>
+          )}
+        </>
+      ),
+    },
+    {
+      id: "attendance",
+      accessorFn: (entry) => entry.attendance_status ?? "",
+      enableSorting: false,
+      meta: { label: "Attendance", className: "hidden md:table-cell" },
+      header: "Attendance",
+      cell: ({ row }) => {
+        const status = attendanceLabel(row.original.attendance_status);
+        return <Badge variant={status.variant}>{status.label}</Badge>;
+      },
+    },
+    {
+      accessorKey: "amount",
+      meta: { label: "Kiasi", className: "text-right" },
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Kiasi" align="right" />,
+      cell: ({ row }) => (
+        <span className="font-semibold text-info-foreground">{formatCurrency(row.original.amount)}</span>
+      ),
+    },
+    {
+      id: "notes",
+      accessorFn: (entry) => entry.notes ?? "",
+      enableSorting: false,
+      meta: { label: "Maelezo", className: "hidden sm:table-cell text-muted-foreground text-sm" },
+      header: "Maelezo",
+      cell: ({ row }) => {
+        const entry = row.original;
+        return (
+          <div className="space-y-1">
+            {(!entry.attendance_status || entry.attendance_status === "absent") && (
+              <p className="flex items-center gap-1 text-warning-foreground">
+                <AlertTriangle className="h-3 w-3" />
+                Angalia attendance
+              </p>
+            )}
+            <p>{entry.notes ?? "—"}</p>
+          </div>
+        );
+      },
+    },
+    {
+      id: "actions",
+      enableHiding: false,
+      header: () => null,
+      cell: ({ row }) => (
+        <Button
+          size="sm"
+          variant="ghost"
+          className="text-danger-foreground hover:text-danger-foreground"
+          onClick={() => deleteMutation.mutate(row.original.id)}
+          disabled={deleteMutation.isPending}
+          aria-label="Futa"
+        >
+          <Trash2 className="h-4 w-4" />
+        </Button>
+      ),
+    },
+  ];
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -303,87 +416,12 @@ export default function OvertimePage() {
           </CardContent>
         </Card>
       ) : (
-        <Card>
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Mfanyakazi</TableHead>
-                  <TableHead>Aina</TableHead>
-                  <TableHead>Tarehe</TableHead>
-                  <TableHead className="text-center">Saa</TableHead>
-                  <TableHead className="hidden md:table-cell">Attendance</TableHead>
-                  <TableHead className="text-right">Kiasi</TableHead>
-                  <TableHead className="hidden sm:table-cell">Maelezo</TableHead>
-                  <TableHead />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filtered.map((entry) => (
-                  <TableRow key={entry.id}>
-                    <TableCell className="font-medium">
-                      {employeeEntryCount[entry.employee_id] > 1 ? (
-                        <button
-                          className="text-info-foreground hover:underline text-left"
-                          onClick={() => setDetailEmployeeId(entry.employee_id)}
-                        >
-                          {entry.employee_name}
-                        </button>
-                      ) : (
-                        entry.employee_name
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={entry.employee_type === "casual" ? "secondary" : "outline"}>
-                        {entry.employee_type === "casual" ? "Mkataba" : "Kudumu"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{formatDate(entry.date)}</TableCell>
-                    <TableCell className="text-center">
-                      {formatShift(entry.hours)}
-                      {entry.employee_type === "casual" && (
-                        <p className="text-[11px] text-muted-foreground">
-                          {formatDays(overtimeDaysFromHours(entry.hours))} siku
-                        </p>
-                      )}
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell">
-                      {(() => {
-                        const status = attendanceLabel(entry.attendance_status);
-                        return <Badge variant={status.variant}>{status.label}</Badge>;
-                      })()}
-                    </TableCell>
-                    <TableCell className="text-right font-semibold text-info-foreground">
-                      {formatCurrency(entry.amount)}
-                    </TableCell>
-                    <TableCell className="hidden sm:table-cell text-muted-foreground text-sm">
-                      <div className="space-y-1">
-                        {(!entry.attendance_status || entry.attendance_status === "absent") && (
-                          <p className="flex items-center gap-1 text-warning-foreground">
-                            <AlertTriangle className="h-3 w-3" />
-                            Angalia attendance
-                          </p>
-                        )}
-                        <p>{entry.notes ?? "—"}</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="text-danger-foreground hover:text-danger-foreground"
-                        onClick={() => deleteMutation.mutate(entry.id)}
-                        disabled={deleteMutation.isPending}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        </Card>
+        <DataTable
+          columns={overtimeColumns}
+          data={filtered}
+          getRowId={(entry) => entry.id}
+          hideToolbar
+        />
       )}
 
       {/* Employee Detail Dialog */}
@@ -437,14 +475,14 @@ export default function OvertimePage() {
       </Dialog>
 
       {/* Add Dialog */}
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Ongeza Overtime</DialogTitle>
-            <CardDescription>
+      <Sheet open={dialogOpen} onOpenChange={setDialogOpen}>
+        <SheetContent side="right" className="w-full gap-0 overflow-y-auto px-4 pb-4 sm:max-w-md">
+          <SheetHeader className="px-0">
+            <SheetTitle>Ongeza Overtime</SheetTitle>
+            <SheetDescription>
               Mfumo utakataa overtime kwenye kipindi kilichofungwa, absent day, au nje ya sheria ya mfanyakazi.
-            </CardDescription>
-          </DialogHeader>
+            </SheetDescription>
+          </SheetHeader>
 
           <div className="space-y-4 py-2">
             {/* Employee */}
@@ -547,7 +585,7 @@ export default function OvertimePage() {
             )}
           </div>
 
-          <DialogFooter>
+          <SheetFooter className="px-0 sm:flex-row sm:justify-end">
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Ghairi</Button>
             <Button
               onClick={() => addMutation.mutate()}
@@ -556,9 +594,9 @@ export default function OvertimePage() {
               {addMutation.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
               Hifadhi
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
