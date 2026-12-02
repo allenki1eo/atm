@@ -95,7 +95,7 @@ export function PayslipPdfButton({ payslipId, label = "Pakua PDF", variant = "ou
       if (!node) throw new Error("Element not ready");
 
       const [{ default: html2canvas }, jsPdfModule] = await Promise.all([
-        import("html2canvas"),
+        import("html2canvas-pro"),
         import("jspdf"),
       ]);
       const JsPDF = jsPdfModule.jsPDF ?? jsPdfModule.default;
@@ -156,7 +156,7 @@ export function PayslipPdfButton({ payslipId, label = "Pakua PDF", variant = "ou
         {label}
       </Button>
 
-      {/* Off-screen renderer for html2canvas */}
+      {/* Off-screen renderer for html2canvas-pro (supports oklch colours) */}
       {detail && (
         <div
           aria-hidden
@@ -342,7 +342,7 @@ function PayslipContent({ detail }: { detail: PayslipDetail }) {
       <div style={styles.letterhead}>
         <div style={styles.logo}>LOGO</div>
         <div>
-          <h1 style={styles.h1}>TrustTrack</h1>
+          <h1 style={styles.h1}>AtWork</h1>
           <p style={styles.brandP}>Mfumo wa Mahudhurio na Mishahara</p>
         </div>
       </div>
@@ -531,7 +531,7 @@ function PayslipContent({ detail }: { detail: PayslipDetail }) {
       </div>
 
       <p style={styles.footer}>
-        Kielelezo hiki kizalishwa na TrustTrack Attendance System —{" "}
+        Kielelezo hiki kizalishwa na AtWork —{" "}
         {new Date().toLocaleDateString("sw-TZ")}
       </p>
     </div>

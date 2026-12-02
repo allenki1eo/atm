@@ -4,7 +4,9 @@ import { SessionProvider } from "next-auth/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
 import { useState } from "react";
-import { Toaster } from "@/components/ui/toaster";
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { ColorThemeProvider } from "@/components/theme/color-theme-provider";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -20,13 +22,22 @@ export function Providers({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    // storageKey set to unused key so next-themes doesn't override our per-user storage
-    <ThemeProvider attribute="class" defaultTheme="light" storageKey="__nt_unused" disableTransitionOnChange={false}>
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="light"
+      enableSystem
+      storageKey="atwork-mode"
+      disableTransitionOnChange
+    >
       <SessionProvider>
-        <QueryClientProvider client={queryClient}>
-          {children}
-          <Toaster />
-        </QueryClientProvider>
+        <ColorThemeProvider>
+          <QueryClientProvider client={queryClient}>
+            <TooltipProvider delayDuration={200}>
+              {children}
+              <Toaster position="top-right" richColors closeButton />
+            </TooltipProvider>
+          </QueryClientProvider>
+        </ColorThemeProvider>
       </SessionProvider>
     </ThemeProvider>
   );

@@ -11,7 +11,7 @@ export function OfflineBanner() {
   return (
     <div className="flex items-center gap-2 bg-amber-500 px-4 py-2 text-white text-sm font-medium">
       <WifiOff className="h-4 w-4 shrink-0" />
-      <span>You&apos;re offline. Attendance changes will sync when connection is restored.</span>
+      <span>Hakuna mtandao. Mabadiliko ya mahudhurio yatatumwa mtandao ukirudi.</span>
     </div>
   );
 }

@@ -24,6 +24,8 @@ export function useAttendanceVisibility() {
   const [hidden, setHidden] = useState<VisibilityState>({ employees: [], sections: [] });
 
   useEffect(() => {
+    // Read localStorage after mount so the server and first client render match.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setHidden(load());
   }, []);
 

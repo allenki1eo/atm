@@ -306,7 +306,7 @@ export default async function LeavePrintPage({
           : <div className="logo-placeholder">LOGO</div>
         }
         <div>
-          <h1>{company?.name ?? "TrustTrack"}</h1>
+          <h1>{company?.name ?? "AtWork"}</h1>
           {company?.address ? <p>{company.address}</p> : !company && <p>Mfumo wa Mahudhurio na Mishahara</p>}
         </div>
       </div>
